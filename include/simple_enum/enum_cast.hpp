@@ -24,7 +24,7 @@ using cxx23::unexpected;
 
 namespace detail
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   [[nodiscard]]
   constexpr auto sorted_indices() noexcept -> std::array<std::size_t, detail::enum_base_info_t<enum_type>::size()>
     {
@@ -40,7 +40,7 @@ namespace detail
     return indices;
     }
 
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   struct enum_meta_info_sorted_indices_t
     {
     using enum_meta_info = detail::enum_meta_info_t<enum_type>;
@@ -90,7 +90,7 @@ namespace detail
     return first;
     }
 
-  template<enum_concept EnumType>
+  template<bounded_enum EnumType>
   [[nodiscard]]
   constexpr auto lower_bound_search_indices(std::string_view target) noexcept ->
     typename detail::enum_meta_info_sorted_indices_t<EnumType>::iterator
@@ -127,7 +127,7 @@ consteval auto adl_enum_bounds(enum_cast_error)
   return simple_enum::adl_info{invalid_cast, invalid_cast};
   }
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct enum_cast_t
   {
   [[nodiscard]]
@@ -177,7 +177,7 @@ struct enum_cast_t
  * }
  * @endcode
  */
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr enum_cast_t<enum_type> enum_cast{};
 
   }  // namespace simple_enum::inline v0_9

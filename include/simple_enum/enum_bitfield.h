@@ -9,7 +9,7 @@
 
 namespace simple_enum::inline v0_9
   {
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 struct enum_bitfield_t;
 
 namespace detail
@@ -31,13 +31,13 @@ namespace detail
       return uint64_t{};
     }
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   using select_storage_for_enum_t = decltype(select_storage_type<enum_size_v<enumeration>>());
 
   constexpr bool test_bit(auto bits, size_t ix) noexcept { return ((bits >> ix) & 1u) != 0; }
 
   ///@brief A proxy object to get/set a specific bit in the parent bitfield.
-  template<typename parent_type, enum_concept enumeration>
+  template<typename parent_type, bounded_enum enumeration>
   struct bit_proxy_t
     {
     using storage_t = typename enum_bitfield_t<enumeration>::storage_t;
@@ -82,7 +82,7 @@ namespace detail
   template<std::unsigned_integral T, std::size_t N>
   inline constexpr T bitmask_v = bitmask_t<T, N>::value;
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   struct enum_mask_impl_t
     {
     using mask_type = select_storage_for_enum_t<enumeration>;
@@ -103,10 +103,10 @@ namespace detail
     static constexpr mask_type value{op<size>(0)};
     };
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   inline constexpr auto enum_mask_v = enum_mask_impl_t<enumeration>::value;
 
-  template<enum_concept enum_type_t>
+  template<bounded_enum enum_type_t>
   struct enum_bitfield_traits_t
     {
     using storage_t = detail::select_storage_for_enum_t<enum_type_t>;
@@ -114,7 +114,7 @@ namespace detail
     static constexpr storage_t bits_mask{detail::enum_mask_v<enum_type_t>};
     };
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   struct enum_bitfield_iterator_t
     {
     using traits_type = detail::enum_bitfield_traits_t<enumeration>;
@@ -181,7 +181,7 @@ enum struct enum_bitfield_full_e
   };
 
 /// @brief A template struct providing a bitfield with enum indexing.
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 struct enum_bitfield_t
   {
   using traits_type = detail::enum_bitfield_traits_t<enumeration>;
@@ -287,10 +287,10 @@ struct enum_bitfield_t
     }
   };
 
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 enum_bitfield_t(enumeration const & arg) -> enum_bitfield_t<enumeration>;
 
-template<enum_concept enumeration, typename... Args>
+template<bounded_enum enumeration, typename... Args>
 enum_bitfield_t(enumeration const & arg, Args &&... args) -> enum_bitfield_t<enumeration>;
 
   }  // namespace simple_enum::inline v0_9

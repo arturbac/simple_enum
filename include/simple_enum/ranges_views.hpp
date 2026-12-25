@@ -106,11 +106,9 @@ public:
 namespace simple_enum::inline v0_9
   {
 
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 class enum_view : public std::ranges::view_interface<enum_view<enumeration>>
   {
-  static_assert(std::is_enum_v<enumeration>, "enumeration must be an enum type");
-
 public:
   using iterator = detail::enum_view_iterator<enumeration>;
 
@@ -119,10 +117,9 @@ private:
   enumeration last_;
 
 public:
-  constexpr enum_view() noexcept
-    requires bounded_enum<enumeration>
-      : first_(detail::enum_base_info_t<enumeration>::first()), last_(detail::enum_base_info_t<enumeration>::last())
-
+  constexpr enum_view() noexcept :
+      first_{detail::enum_base_info_t<enumeration>::first()},
+      last_{detail::enum_base_info_t<enumeration>::last()}
     {
     }
 

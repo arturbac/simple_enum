@@ -30,7 +30,7 @@ consteval auto adl_enum_bounds(enum_index_error)
 
 struct enum_index_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   [[nodiscard]]
   static_call_operator constexpr auto operator()(enum_type value) static_call_operator_const noexcept
     -> cxx23::expected<std::size_t, enum_index_error>
@@ -73,7 +73,7 @@ struct enum_index_t
  */
 inline constexpr enum_index_t enum_index;
 
-template<enum_concept auto value>
+template<bounded_enum auto value>
 consteval auto consteval_enum_index() -> std::size_t
   {
   constexpr auto index{enum_index(value)};
@@ -82,7 +82,7 @@ consteval auto consteval_enum_index() -> std::size_t
   }
 
 /// @brief enumeration value for 0 - based index
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct emum_index_to_enumeration_t
   {
   [[nodiscard]]
@@ -99,18 +99,18 @@ struct emum_index_to_enumeration_t
   };
 
 /// @brief enumeration value for 0 - based index
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr emum_index_to_enumeration_t<enum_type> emum_index_to_enumeration;
 
 /// @brief Provides compile time information of length of enumeration (including holes).
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct enum_size_t
   {
   using enum_meta_info = detail::enum_meta_info_t<enum_type>;
   static constexpr std::size_t value{enum_meta_info::last_index() + 1 - enum_meta_info::first_index()};
   };
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr std::size_t enum_size_v = enum_size_t<enum_type>::value;
 
 namespace detail
@@ -123,7 +123,7 @@ namespace detail
     }
   }  // namespace detail
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct is_valid_enumeration_index_t
   {
   static_call_operator constexpr auto operator()(size_t index) static_call_operator_const noexcept -> bool
@@ -140,12 +140,12 @@ struct is_valid_enumeration_index_t
     }
   };
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr is_valid_enumeration_index_t<enum_type> is_valid_enumeration_index_v;
 
 struct is_valid_enumeration_value_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   static_call_operator constexpr auto operator()(enum_type value) static_call_operator_const noexcept -> bool
     {
     using enum_meta_info = detail::enum_meta_info_t<enum_type>;

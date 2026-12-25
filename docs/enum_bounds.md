@@ -5,6 +5,22 @@
 - [Defining enumeration bounds in-class](#defining-enumeration-bounds-in-class)
 - [Full example](#full-example)
 
+# Bounds are required
+
+Everything that uses the range of an enumeration (`enum_name`, `enum_cast`, `enum_index`, `enum_size_v`, access by index,
+`enum_view`, `enum_bitfield_t`) accepts only an enumeration with both bounds; there is no default range. An enumeration
+without bounds, with only one of `first` and `last`, with a misspelled name of `adl_enum_bounds` or with another result
+of this function does not compile. The message of the compiler names the concept `bounded_enum` and the ways to satisfy
+it:
+
+```
+note: because 'state_e' does not satisfy 'bounded_enum'
+note: because 'state_e' does not satisfy 'has_valid_adl_enum_bounds'
+```
+
+The library does not check that the bounds name the real first and last value: a value outside of them has an empty name.
+`enumeration_name_v`, the name of the type itself, needs no bounds.
+
 # Priority order of bounds definition evaluation in `simple_enum`
 
 - ADL `adl_enum_bounds` declaration

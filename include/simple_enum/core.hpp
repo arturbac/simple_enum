@@ -13,11 +13,6 @@ namespace simple_enum::inline v0_9
   {
 inline constexpr auto simple_enum_name_version{SIMPLE_ENUM_NAME_VERSION};
 
-#ifndef SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
-#define SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
-inline constexpr auto default_unbounded_upper_range = 10;
-#endif
-
 /**
  * @brief Struct template designed for user specialization to provide enumeration bounds information.
  *

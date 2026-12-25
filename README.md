@@ -18,11 +18,11 @@
 ```cpp
 
 template<typename type>
-concept enum_concept = std::is_enum_v<type>;
+concept bounded_enum = /* bounds declared with adl_enum_bounds, info or first and last */;
 
 struct enum_name_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   static constexpr auto operator()(enum_type value) noexcept;
   };
   
@@ -33,18 +33,18 @@ constexpr auto view =
       enum_view<weak_typed_e>{} 
       | views::transform(enum_name);
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct enum_cast_t
   {
   static constexpr auto operator()(std::string_view value) noexcept
     -> expected<enum_type, enum_cast_error>;
     
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr enum_cast_t<enum_type> enum_cast{};
 
 struct enum_index_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   static constexpr auto
     operator()(enum_type value) noexcept -> expected<std::size_t, enum_index_error>;
   };
@@ -84,13 +84,6 @@ The minimum standard required by `simple_enum` is C++23.
   // enum_bounded has definitions for first and last so compile time is limited to processing meta info for declared
   ut::expect(simple_enum::enum_name(x0) == "v2");
 
-  enum struct enum_upper_bounded  { v0,  v1,  v2,  v3,  last = v3  };
-
-  // enum_upper_bounded has definitions for last so compile time is limited to processing meta info for range
-  // [0..last] range only for upper bounded enum may be sparse enum used with not present first elements including 0
-  auto x1{enum_upper_bounded::v2};
-  ut::expect(simple_enum::enum_name(x1) == "v2");
-  
   // externally declaring boundary using adl found function
   namespace some_user
     {
@@ -127,14 +120,9 @@ The minimum standard required by `simple_enum` is C++23.
   auto x1{std::memory_order::release};
   ut::expect(simple_enum::enum_name(x1) == "release");
   
-  // Or just use with unbounded enums as long upper bound doesn't exceeds default_unbounded_upper_range
-  ut::expect(simple_enum::enum_name(any_unbounded_enum::value) == "value");
-  // default_unbounded_upper_range can be declared by users before inclusion of simple_enum.hpp
-  namespace simple_enum
-  {
-  #define SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
-  inline constexpr auto default_unbounded_upper_range = 10;
-  }
+  // Bounds are required: without them the code does not compile and the message names bounded_enum and adl_enum_bounds
+  enum struct any_unbounded_enum { value };
+  // simple_enum::enum_name(any_unbounded_enum::value); // error
 
   //  ranges views compatible enum_view for bounded enumerations
   #include <simple_enum/ranges_views.hpp>
@@ -161,6 +149,7 @@ The minimum standard required by `simple_enum` is C++23.
   // enum_cast function object for enabling the conversion from std::string_view back to the corresponding enumeration type
   #include <simple_enum/enum_cast.hpp>
   enum struct lorem_ipsum { eu, occaecat, dolore, excepteur, mollit, adipiscing, sunt, ut, aliqua, in_case_of_error };
+  consteval auto adl_enum_bounds(lorem_ipsum) { return simple_enum::adl_info{lorem_ipsum::eu, lorem_ipsum::in_case_of_error}; }
   std::array some_data{
      "excepteur", "aliqua", "occaecat", "eu", "sunt", "__SNEAKY BUG__", "adipiscing", "ut", "mollit", "dolore"};
   auto view_over_lorem_ipsum2 = some_data 

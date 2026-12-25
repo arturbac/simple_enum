@@ -11,8 +11,6 @@ The header `simple_enum/concepts.hpp` holds only the concepts for enumerations a
 | `has_valid_adl_enum_bounds` | a type whose `adl_enum_bounds` returns `adl_info` of the same type |
 | `has_info_specialization` | a type with a specialization of `simple_enum::info` where `first <= last` |
 | `internaly_bounded_enum` | an enumeration with the enumerators `first` and `last` where `first <= last` |
-| `lower_bounded_enum` | an enumeration with the enumerator `first` |
-| `upper_bounded_enum` | an enumeration with the enumerator `last` |
 
 `bounded_enum` and `enum_concept` are also available directly in the namespace `simple_enum`. The header does not define
 `simple_enum::adl_info` and `simple_enum::info`; to declare bounds include `simple_enum/core.hpp`.

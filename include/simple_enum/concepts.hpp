@@ -30,24 +30,16 @@ namespace concepts
     { adl_enum_bounds(e) } -> std::same_as<adl_info<enumeration>>;
   };
 
-  template<typename T>
-  concept lower_bounded_enum = enum_concept<T> and requires {
-    { T::first } -> std::convertible_to<T>;
-  };
-
-  template<typename T>
-  concept upper_bounded_enum = enum_concept<T> and requires {
-    { T::last } -> std::convertible_to<T>;
-  };
-
+  // clang-format off
   /// The enumerators first and last are declared in the enumeration itself.
   template<typename T>
-  concept internaly_bounded_enum = lower_bounded_enum<T> and upper_bounded_enum<T> and requires {
+  concept internaly_bounded_enum = enum_concept<T> and requires {
+    { T::first } -> std::same_as<T>;
+    { T::last } -> std::same_as<T>;
     requires std::to_underlying(T::last) >= std::to_underlying(T::first);
   };
 
   /// The template simple_enum::info is specialized for the enumeration.
-  // clang-format off
   template<typename enumeration>
   concept has_info_specialization = requires {
     { info<enumeration>::first } -> std::convertible_to<decltype(info<enumeration>::last)>;
@@ -70,7 +62,5 @@ namespace detail
   using concepts::has_info_specialization;
   using concepts::has_valid_adl_enum_bounds;
   using concepts::internaly_bounded_enum;
-  using concepts::lower_bounded_enum;
-  using concepts::upper_bounded_enum;
   }  // namespace detail
   }  // namespace simple_enum::inline v0_9

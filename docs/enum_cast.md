@@ -11,7 +11,7 @@ Upon encountering a string that doesn't match any enumeration value, `enum_cast_
 ## Interface Declaration
 
 ```cpp
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct enum_cast_t
 {
     [[nodiscard]]
@@ -19,7 +19,7 @@ struct enum_cast_t
       -> expected<enum_type, enum_cast_error>;
 };
 
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 inline constexpr enum_cast_t<enum_type> enum_cast{};
 ```
 

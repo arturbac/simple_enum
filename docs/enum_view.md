@@ -6,11 +6,11 @@
 
 ## Requirements
 
-- `enumeration`: The enum type over which the view is created must satisfy the `enum_concept`, ensuring it is an enumeration.
+- `enumeration`: The enum type over which the view is created must satisfy `bounded_enum`, see [bounds](enum_bounds.md).
 
 ## Constructors
 
-- **Default Constructor**: Initializes the view to cover the entire range of the enumeration. Requires the enumeration to satisfy `bounded_enum`, ensuring that `first` and `last` values are defined.
+- **Default Constructor**: Initializes the view to cover the entire range of the enumeration.
   
 - **Range Constructor**: Initializes the view with custom first and last enumeration values provided.
 

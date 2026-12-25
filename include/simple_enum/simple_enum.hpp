@@ -17,52 +17,15 @@ namespace simple_enum::inline v0_9
   {
 namespace detail
   {
-  struct meta_info_bounds_traits
+  /// The bounds from the enumerators first and last.
+  template<concepts::internaly_bounded_enum enumeration>
+  struct internal_bounds_t
     {
-    bool lower_bound;
-    bool upper_bound;
+    static constexpr enumeration first{enumeration::first};
+    static constexpr enumeration last{enumeration::last};
     };
 
-  template<typename enumeration, meta_info_bounds_traits bi = meta_info_bounds_traits{}>
-  struct meta_info : std::false_type
-    {
-    static constexpr enumeration first = static_cast<enumeration>(0);
-    static constexpr enumeration last = static_cast<enumeration>(default_unbounded_upper_range);
-    };
-
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = true, .upper_bound = true}>
-    {
-    static constexpr enumeration first = enumeration::first;
-    static constexpr enumeration last = enumeration::last;
-    };
-
-  // default assume range 0 - 10
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = true, .upper_bound = false}>
-    {
-    static constexpr enumeration first = enumeration::first;
-    static constexpr enumeration last = static_cast<enumeration>(default_unbounded_upper_range);
-    };
-
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = false, .upper_bound = true}>
-    {
-    static constexpr enumeration first = static_cast<enumeration>(0);
-    static constexpr enumeration last = enumeration::last;
-    };
-
-  // strange compile time error on msvc when meta_info_bounds_traits are used directly in template arguments
-  template<typename enumeration>
-  struct msvc_meta_info_wrapper
-    {
-    static constexpr meta_info_bounds_traits traits{
-      .lower_bound = lower_bounded_enum<enumeration>, .upper_bound = upper_bounded_enum<enumeration>
-    };
-    using type = meta_info<enumeration, traits>;
-    };
-
-  template<typename enumeration>
+  template<bounded_enum enumeration>
   consteval auto get_meta_info()
     {
     if constexpr(detail::has_valid_adl_enum_bounds<enumeration>)
@@ -70,7 +33,7 @@ namespace detail
     else if constexpr(has_info_specialization<enumeration>)
       return info<enumeration>{};
     else
-      return typename msvc_meta_info_wrapper<enumeration>::type{};
+      return internal_bounds_t<enumeration>{};
     }
   }  // namespace detail
   }  // namespace simple_enum::inline v0_9
@@ -304,7 +267,7 @@ namespace detail
     (..., cont_pass<static_cast<enum_type>(first + utype(indices))>(meta[indices + 1], enum_beg));
     }
 
-  template<enum_concept enum_type, std::integral auto first_index, std::integral auto last_index>
+  template<bounded_enum enum_type, std::integral auto first_index, std::integral auto last_index>
   constexpr auto prepare_enum_meta_info() noexcept -> std::array<detail::meta_name, last_index - first_index + 1>
     {
     constexpr std::size_t size_{last_index - first_index + 1};
@@ -315,7 +278,7 @@ namespace detail
     return meta;
     }
 
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   struct enum_base_info_t
     {
     static constexpr auto emum_info_ = get_meta_info<enum_type>();
@@ -331,7 +294,7 @@ namespace detail
     static constexpr auto size() noexcept -> std::size_t { return last_index() - first_index() + 1; }
     };
 
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   struct enum_meta_info_t : public enum_base_info_t<enum_type>
     {
     using base = enum_base_info_t<enum_type>;
@@ -345,7 +308,7 @@ namespace detail
 
 struct enum_name_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   static_call_operator constexpr auto operator()(enum_type value) static_call_operator_const noexcept
     -> std::string_view
     {

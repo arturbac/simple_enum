@@ -27,9 +27,7 @@ namespace concepts
   using simple_enum::concepts::has_info_specialization;
   using simple_enum::concepts::has_valid_adl_enum_bounds;
   using simple_enum::concepts::internaly_bounded_enum;
-  using simple_enum::concepts::lower_bounded_enum;
   using simple_enum::concepts::strong_enum;
-  using simple_enum::concepts::upper_bounded_enum;
   }  // namespace concepts
 
 using simple_enum::adl_info;

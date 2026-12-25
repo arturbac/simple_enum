@@ -22,7 +22,7 @@ enum struct permission_t { read = -1, write = 2, execute = 3, first = read, last
 
 ```cpp
 
-template<enum_concept enum_type_t>
+template<bounded_enum enum_type_t>
 struct enum_bitfield_t;
 
 ```
@@ -62,7 +62,7 @@ enum_bitfield_t support class template argument deducation when using arguments
  
 ```cpp
   {
-  enum struct large_enum_t { v0, v1, v2, v3 ...  v39};
+  enum struct large_enum_t { v0, v1, v2, v3 ...  v39, first = v0, last = v39 };
   
   static_assert((enum_bitfield_t{v16, v21} | enum_bitfield_t{v31, v5}) 
                                         == enum_bitfield_t{v21, v16, v5, v31});

@@ -127,14 +127,6 @@ static_assert(not concepts::has_info_specialization<info_reversed_e>);
 static_assert(not concepts::has_info_specialization<adl_bounded_e>);
 static_assert(not concepts::has_info_specialization<int>);
 
-static_assert(concepts::lower_bounded_enum<only_first_e>);
-static_assert(not concepts::lower_bounded_enum<only_last_e>);
-static_assert(not concepts::lower_bounded_enum<not_enum_t>);
-
-static_assert(concepts::upper_bounded_enum<only_last_e>);
-static_assert(not concepts::upper_bounded_enum<only_first_e>);
-static_assert(not concepts::upper_bounded_enum<not_enum_t>);
-
 static_assert(concepts::internaly_bounded_enum<internally_bounded_e>);
 static_assert(not concepts::internaly_bounded_enum<internally_reversed_e>);
 static_assert(not concepts::internaly_bounded_enum<only_first_e>);
@@ -160,8 +152,6 @@ static_assert(simple_enum::bounded_enum<adl_bounded_e> and not simple_enum::boun
 #ifndef SIMPLE_ENUM_CXX_MODULE
 static_assert(simple_enum::detail::has_valid_adl_enum_bounds<adl_bounded_e>);
 static_assert(simple_enum::detail::has_info_specialization<info_bounded_e>);
-static_assert(simple_enum::detail::lower_bounded_enum<only_first_e>);
-static_assert(simple_enum::detail::upper_bounded_enum<only_last_e>);
 static_assert(simple_enum::detail::internaly_bounded_enum<internally_bounded_e>);
 #endif
 

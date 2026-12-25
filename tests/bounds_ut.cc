@@ -1,0 +1,108 @@
+// SPDX-FileCopyrightText: 2024 Artur Bać
+// SPDX-License-Identifier: BSL-1.0
+// SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
+#ifndef SIMPLE_ENUM_CXX_MODULE
+#include <simple_enum/enum_bitfield.h>
+#include <simple_enum/enum_cast.hpp>
+#include <simple_enum/enum_index.hpp>
+#include <simple_enum/indexed_access.hpp>
+#include <simple_enum/ranges_views.hpp>
+#endif
+#include "simple_enum_tests.hpp"
+#include <concepts>
+#include <cstdint>
+
+// Everything that uses the bounds accepts an enumeration with bounds and rejects one without them.
+namespace bounds_test
+  {
+enum struct bounded_e : uint8_t
+  {
+  v1,
+  v2
+  };
+
+consteval auto adl_enum_bounds(bounded_e) { return simple_enum::adl_info{bounded_e::v1, bounded_e::v2}; }
+
+enum struct unbounded_e : uint8_t
+  {
+  v1,
+  v2
+  };
+
+enum struct only_first_e : uint8_t
+  {
+  v1,
+  v2,
+  first = v1
+  };
+
+enum struct only_last_e : uint8_t
+  {
+  v1,
+  v2,
+  last = v2
+  };
+
+template<typename type>
+concept has_enum_name = std::invocable<simple_enum::enum_name_t, type>;
+
+template<typename type>
+concept has_enum_index = std::invocable<simple_enum::enum_index_t, type>;
+
+template<typename type>
+concept has_value_check = std::invocable<simple_enum::is_valid_enumeration_value_t, type>;
+
+template<typename type>
+concept has_enum_cast = requires { typename simple_enum::enum_cast_t<type>; };
+
+template<typename type>
+concept has_index_to_enumeration = requires { typename simple_enum::emum_index_to_enumeration_t<type>; };
+
+template<typename type>
+concept has_index_check = requires { typename simple_enum::is_valid_enumeration_index_t<type>; };
+
+template<typename type>
+concept has_enum_size = requires { typename simple_enum::enum_size_t<type>; };
+
+template<typename type>
+concept has_indexed_access = requires {
+  simple_enum::enum_size<type>();
+  simple_enum::enum_value_at_index<type>(0U);
+  simple_enum::enum_name_at_index<type>(0U);
+};
+
+template<typename type>
+concept has_enum_view = requires { typename simple_enum::enum_view<type>; };
+
+template<typename type>
+concept has_enum_bitfield = requires { typename simple_enum::enum_bitfield_t<type>; };
+
+template<typename type>
+concept has_everything = has_enum_name<type> and has_enum_index<type> and has_value_check<type> and has_enum_cast<type>
+                         and has_index_to_enumeration<type> and has_index_check<type> and has_enum_size<type>
+                         and has_indexed_access<type> and has_enum_view<type> and has_enum_bitfield<type>;
+
+template<typename type>
+concept has_anything = has_enum_name<type> or has_enum_index<type> or has_value_check<type> or has_enum_cast<type>
+                       or has_index_to_enumeration<type> or has_index_check<type> or has_enum_size<type>
+                       or has_indexed_access<type> or has_enum_view<type> or has_enum_bitfield<type>;
+
+static_assert(has_everything<bounded_e>);
+static_assert(not has_anything<unbounded_e>);
+static_assert(not has_anything<only_first_e>);
+static_assert(not has_anything<only_last_e>);
+static_assert(not has_anything<int>);
+
+// the name of the enumeration itself needs no bounds
+static_assert(simple_enum::enumeration_name_v<unbounded_e> == "unbounded_e");
+  }  // namespace bounds_test
+
+auto main() -> int
+  {
+  "names inside and outside of the bounds"_test = []
+  {
+    using bounds_test::bounded_e;
+    expect(simple_enum::enum_name(bounded_e::v2) == "v2"sv) << simple_enum::enum_name(bounded_e::v2);
+    expect(simple_enum::enum_name(static_cast<bounded_e>(2)).empty()) << "a value outside of the bounds has a name";
+  };
+  }

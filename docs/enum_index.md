@@ -11,7 +11,7 @@ Include the `simple_enum/enum_index.hpp` in your project to use `enum_index`
 ## `enum_index` Interface
 
 ```cpp
-template<enum_concept enum_type>
+template<bounded_enum enum_type>
 struct enum_index_t
 {
     [[nodiscard]]
@@ -40,7 +40,7 @@ static_assert(enum_size_v<E1> == 4 );
 ## `consteval_enum_index` Function
 
 ```cpp
-template<enum_concept auto value>
+template<bounded_enum auto value>
 consteval auto consteval_enum_index() -> std::size_t;
 ```
 
