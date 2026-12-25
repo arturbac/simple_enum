@@ -4,6 +4,7 @@
 #pragma once
 
 #include <concepts>
+#include <limits>
 #include <type_traits>
 #include <utility>
 
@@ -52,6 +53,30 @@ namespace concepts
   template<typename enumeration>
   concept bounded_enum = has_valid_adl_enum_bounds<enumeration> or has_info_specialization<enumeration>
                          or internaly_bounded_enum<enumeration>;
+  }  // namespace concepts
+
+namespace detail
+  {
+  // defined in simple_enum.hpp
+  template<concepts::bounded_enum enum_type>
+  struct enum_base_info_t;
+  }  // namespace detail
+
+namespace concepts
+  {
+  // clang-format off
+  /// The underlying type is given, so every value of it is a value of the enumeration.
+  template<typename enumeration>
+  concept fixed_underlying_type = enum_concept<enumeration> and requires { enumeration{0}; };
+
+  /// The value after the last declared one may not exist: the last one is the largest value of the underlying type, or
+  /// the type is not given and the range of the enumeration is not known.
+  template<typename enumeration>
+  concept last_without_successor = bounded_enum<enumeration>
+    and (not fixed_underlying_type<enumeration>
+         or std::to_underlying(detail::enum_base_info_t<enumeration>::last())
+              == std::numeric_limits<std::underlying_type_t<enumeration>>::max());
+  // clang-format on
   }  // namespace concepts
 
 using concepts::bounded_enum;

@@ -14,6 +14,15 @@
   
 - **Range Constructor**: Initializes the view with custom first and last enumeration values provided.
 
+## The Last Value
+
+The view always includes the last value, also when it is the largest value of the underlying type (`enum class e : bool`,
+bounds 0 to 255 of `uint8_t`) and when the enumeration has no given underlying type. The iterator of such an enumeration
+([`last_without_successor`](concepts.md)) holds the state "past the end" next to the value and is larger by it; the
+iterator of every other enumeration holds only the value.
+
+The arithmetic of the iterator and `size()` need a number of values that fits in `std::ptrdiff_t`.
+
 ## Example Usage
 
 ```cpp

@@ -24,9 +24,11 @@ namespace concepts
   using simple_enum::concepts::declared_error_code;
   using simple_enum::concepts::enum_concept;
   using simple_enum::concepts::error_enum;
+  using simple_enum::concepts::fixed_underlying_type;
   using simple_enum::concepts::has_info_specialization;
   using simple_enum::concepts::has_valid_adl_enum_bounds;
   using simple_enum::concepts::internaly_bounded_enum;
+  using simple_enum::concepts::last_without_successor;
   using simple_enum::concepts::strong_enum;
   }  // namespace concepts
 
