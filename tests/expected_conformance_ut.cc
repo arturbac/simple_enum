@@ -65,7 +65,7 @@ struct counted_t
   {
   int * living;
 
-  explicit counted_t(int & counter) noexcept : living{&counter} { ++*living; }
+  explicit counted_t(int & counter [[clang::lifetimebound]]) noexcept : living{&counter} { ++*living; }
 
   counted_t(counted_t const & other) : living{other.living} { ++*living; }
 
