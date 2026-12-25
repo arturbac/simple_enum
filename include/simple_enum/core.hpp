@@ -3,6 +3,7 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 
+#include <simple_enum/concepts.hpp>
 #include <concepts>
 #include <type_traits>
 
@@ -16,15 +17,6 @@ inline constexpr auto simple_enum_name_version{SIMPLE_ENUM_NAME_VERSION};
 #define SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
 inline constexpr auto default_unbounded_upper_range = 10;
 #endif
-
-template<typename type>
-concept enum_concept = std::is_enum_v<type>;
-
-namespace concepts
-  {
-  template<typename T>
-  concept strong_enum = enum_concept<T> && !std::convertible_to<T, std::underlying_type_t<T>>;
-  }
 
 /**
  * @brief Struct template designed for user specialization to provide enumeration bounds information.
@@ -111,43 +103,5 @@ namespace detail
   template<typename Enum>
   constexpr auto to_underlying(Enum e) noexcept -> std::underlying_type_t<Enum>
     { return static_cast<std::underlying_type_t<Enum>>(e); }
-
-  template<typename enumeration>
-  concept has_valid_adl_enum_bounds = requires(enumeration e) {
-    { adl_enum_bounds(e) } -> std::same_as<adl_info<enumeration>>;
-  };
-
-  template<typename T>
-  concept lower_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-      { T::first } -> std::convertible_to<T>;
-  };
-  template<typename T>
-  concept upper_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-      { T::last } -> std::convertible_to<T>;
-  };
-
-  template<typename T>
-  concept internaly_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-    requires lower_bounded_enum<T>;
-    requires upper_bounded_enum<T>;
-    requires(simple_enum::detail::to_underlying(T::last) >= simple_enum::detail::to_underlying(T::first));
-  };
-  // clang-format off
-  template<typename enumeration>
-  concept has_info_specialization = requires {
-    { info<enumeration>::first } -> std::convertible_to<decltype(info<enumeration>::last)>;
-    { info<enumeration>::last } -> std::convertible_to<decltype(info<enumeration>::first)>;
-
-    requires info<enumeration>::first <= info<enumeration>::last;
-    };
-
-  // clang-format on
   }  // namespace detail
-
-template<typename enumeration>
-concept bounded_enum = detail::has_valid_adl_enum_bounds<enumeration> || detail::has_info_specialization<enumeration>
-                       || detail::internaly_bounded_enum<enumeration>;
   }  // namespace simple_enum::inline v0_9

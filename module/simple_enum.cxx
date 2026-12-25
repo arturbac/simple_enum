@@ -20,10 +20,16 @@ using simple_enum::enum_concept;
 
 namespace concepts
   {
-  using simple_enum::bounded_enum;
+  using simple_enum::concepts::bounded_enum;
   using simple_enum::concepts::declared_error_code;
+  using simple_enum::concepts::enum_concept;
   using simple_enum::concepts::error_enum;
-  using simple_enum::enum_concept;
+  using simple_enum::concepts::has_info_specialization;
+  using simple_enum::concepts::has_valid_adl_enum_bounds;
+  using simple_enum::concepts::internaly_bounded_enum;
+  using simple_enum::concepts::lower_bounded_enum;
+  using simple_enum::concepts::strong_enum;
+  using simple_enum::concepts::upper_bounded_enum;
   }  // namespace concepts
 
 using simple_enum::adl_info;
