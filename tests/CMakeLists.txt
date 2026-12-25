@@ -57,6 +57,21 @@ target_compile_definitions(enum_bitfield_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 add_ut_test(generic_error_category_ut.cc)
 target_compile_definitions(generic_error_category_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
+add_ut_test(expected_conformance_ut.cc)
+target_compile_definitions(expected_conformance_ut PRIVATE BOOST_UT_DISABLE_MODULE)
+
+# An ignored result has to give a warning of the compiler with every C++ library.
+if(NOT MSVC)
+  separate_arguments(expected_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
+  add_test(
+    NAME expected_ignored
+    COMMAND
+      ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_ignored.cc)
+  set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
+                                                    "expected<int, int>[^\n]*nodiscard.*expected<void, int>[^\n]*nodiscard")
+endif()
+
 if((CMAKE_CXX_COMPILER_ID
     STREQUAL
     "GNU"
