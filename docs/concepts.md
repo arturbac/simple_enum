@@ -12,6 +12,7 @@ The header `simple_enum/concepts.hpp` holds only the concepts for enumerations a
 | `has_info_specialization` | an enumeration with a specialization of `simple_enum::info` that holds values of the same enumeration where `first <= last` |
 | `internaly_bounded_enum` | an enumeration with the enumerators `first` and `last` where `first <= last` |
 | `adl_info_category_named` | an enumeration whose `adl_enum_bounds` gives a name of the [error category](generic_error_category.md) |
+| `enumerator_after_last` | an enumeration with bounds that has an enumerator right after the last bound; it needs `simple_enum/simple_enum.hpp` |
 | `fixed_underlying_type` | an enumeration with a given underlying type, also every `enum class` |
 | `last_without_successor` | an enumeration with bounds whose last value may have no next value: it is the largest value of the underlying type, or the type is not given |
 

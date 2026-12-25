@@ -11,6 +11,8 @@
 #include <source_location>
 #endif
 #include <array>
+#include <limits>
+#include <type_traits>
 #include "detail/static_call_operator_prolog.h"
 
 // this namespace is for reducing time crunching source location and .text data
@@ -253,9 +255,59 @@ namespace detail
     return meta;
     }
 
+  /// Has the value an enumerator.
+  template<auto enumeration>
+  consteval auto is_named() noexcept -> bool
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    return *(se::f<enumeration>() + se::initial_offset + 1) != '(';
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
+  /// False when the value is outside of the range of an enumeration without a given underlying type: then the cast is
+  /// not a constant expression.
+  template<typename enumeration, auto value>
+  concept value_of_enumeration
+    = requires { typename std::integral_constant<enumeration, static_cast<enumeration>(value)>; };
+
+  template<bounded_enum enumeration>
+  consteval auto named_after_last() noexcept -> bool
+    {
+    using underlying_type = std::underlying_type_t<enumeration>;
+    constexpr underlying_type last{std::to_underlying(get_meta_info<enumeration>().last)};
+    if constexpr(last != std::numeric_limits<underlying_type>::max())
+      {
+      constexpr auto next{underlying_type(last + 1)};
+      if constexpr(value_of_enumeration<enumeration, next>)
+        return is_named<static_cast<enumeration>(next)>();
+      }
+    return false;
+    }
+  }  // namespace detail
+
+namespace concepts
+  {
+  /// There is an enumerator right after the last bound: the bound is wrong or the enumerator is a number of values.
+  /// An enumerator behind a gap is not looked for.
+  template<typename enumeration>
+  concept enumerator_after_last = bounded_enum<enumeration> and detail::named_after_last<enumeration>();
+  }  // namespace concepts
+
+namespace detail
+  {
   template<bounded_enum enum_type>
   struct enum_base_info_t
     {
+    static_assert(
+      not concepts::enumerator_after_last<enum_type>,
+      "an enumerator stands right after the last bound of the enumeration: correct the last bound or remove the "
+      "enumerator, enum_size_v gives the number of values"
+    );
+
     static constexpr auto emum_info_ = get_meta_info<enum_type>();
 
     static constexpr auto first() noexcept { return emum_info_.first; }

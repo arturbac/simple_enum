@@ -74,6 +74,7 @@ The minimum standard required by `simple_enum` is C++23.
  
 ```cpp
   // There are 3 methods to set enum boundaries
+  // an enumerator right after the last bound, for example a number of values, is a compile error
   //inside enum declaration using first last
   enum struct enum_bounded  {  v1 = 1,  v2,  v3,  first = v1,  last = v3  };
   

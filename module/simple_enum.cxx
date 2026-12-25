@@ -24,6 +24,7 @@ namespace concepts
   using simple_enum::concepts::bounded_enum;
   using simple_enum::concepts::declared_error_code;
   using simple_enum::concepts::enum_concept;
+  using simple_enum::concepts::enumerator_after_last;
   using simple_enum::concepts::error_enum;
   using simple_enum::concepts::fixed_underlying_type;
   using simple_enum::concepts::has_info_specialization;

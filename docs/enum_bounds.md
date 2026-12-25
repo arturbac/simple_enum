@@ -21,7 +21,20 @@ note: because 'state_e' does not satisfy 'has_valid_adl_enum_bounds'
 One valid declaration is enough: a wrong one is not reported when the bounds are also declared in another of the three
 ways.
 
-The library does not check that the bounds name the real first and last value: a value outside of them has an empty name.
+An enumerator right after the last bound is an error too, for example the number of values or a forgotten value:
+
+```cpp
+enum class state_e { idle, busy, count };
+consteval auto adl_enum_bounds(state_e) { return simple_enum::adl_info{state_e::idle, state_e::busy}; }
+```
+
+```
+error: static assertion failed: an enumerator stands right after the last bound of the enumeration: correct the last
+bound or remove the enumerator, enum_size_v gives the number of values
+```
+
+The library checks only this one value. An enumerator before the first bound or behind a gap after the last one is
+allowed and has an empty name.
 `enumeration_name_v`, the name of the type itself, needs no bounds.
 
 # Priority order of bounds definition evaluation in `simple_enum`

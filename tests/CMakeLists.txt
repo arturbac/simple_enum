@@ -81,6 +81,15 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
     set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
                                             "${case}\\.cc:[0-9]+:[0-9]+: error.*bounded_enum.*has_valid_adl_enum_bounds")
   endforeach()
+
+  # An enumerator right after the last bound stops it too.
+  add_test(
+    NAME enumerator_after_last
+    COMMAND
+      ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/enumerator_after_last.cc)
+  set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
+                                                        "error: static assertion failed[^\n]*right after the last bound")
 endif()
 
 # An ignored result has to give a warning of the compiler with every C++ library.

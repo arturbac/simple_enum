@@ -139,6 +139,105 @@ enum weak_e
 
 consteval auto adl_enum_bounds(weak_e) { return simple_enum::adl_info{weak_v1, weak_v2}; }
 
+// the enumerator right after the last bound
+enum struct with_count_e
+  {
+  v1,
+  v2,
+  count
+  };
+
+consteval auto adl_enum_bounds(with_count_e) { return simple_enum::adl_info{with_count_e::v1, with_count_e::v2}; }
+
+enum struct negative_with_count_e : int8_t
+  {
+  v1 = -3,
+  v2,
+  count
+  };
+
+consteval auto adl_enum_bounds(negative_with_count_e)
+  { return simple_enum::adl_info{negative_with_count_e::v1, negative_with_count_e::v2}; }
+
+// the order of the enumerators does not matter
+enum struct wrong_last_e : uint8_t
+  {
+  v0 = 0,
+  v2 = 2,
+  v1 = 1
+  };
+
+consteval auto adl_enum_bounds(wrong_last_e) { return simple_enum::adl_info{wrong_last_e::v0, wrong_last_e::v1}; }
+
+enum struct with_gap_e
+  {
+  v1,
+  v2,
+  far = 10
+  };
+
+consteval auto adl_enum_bounds(with_gap_e) { return simple_enum::adl_info{with_gap_e::v1, with_gap_e::v2}; }
+
+enum struct up_to_largest_e : uint8_t
+  {
+  v1 = 254,
+  v2
+  };
+
+consteval auto adl_enum_bounds(up_to_largest_e)
+  { return simple_enum::adl_info{up_to_largest_e::v1, up_to_largest_e::v2}; }
+
+enum struct bool_with_next_e : bool
+  {
+  no,
+  yes
+  };
+
+consteval auto adl_enum_bounds(bool_with_next_e)
+  { return simple_enum::adl_info{bool_with_next_e::no, bool_with_next_e::no}; }
+
+// Without a given underlying type the range of the values follows from the enumerators.
+enum unfixed_with_count_e
+  {
+  unfixed_count_v1,
+  unfixed_count_v2,
+  unfixed_count
+  };
+
+consteval auto adl_enum_bounds(unfixed_with_count_e)
+  { return simple_enum::adl_info{unfixed_count_v1, unfixed_count_v2}; }
+
+// the values are 0 to 3, 3 has no name
+enum unfixed_part_e
+  {
+  unfixed_part_v1,
+  unfixed_part_v2,
+  unfixed_part_v3
+  };
+
+consteval auto adl_enum_bounds(unfixed_part_e) { return simple_enum::adl_info{unfixed_part_v1, unfixed_part_v3}; }
+
+// the values are 0 to 1, 2 is not a value
+enum unfixed_whole_e
+  {
+  unfixed_whole_v1,
+  unfixed_whole_v2
+  };
+
+consteval auto adl_enum_bounds(unfixed_whole_e) { return simple_enum::adl_info{unfixed_whole_v1, unfixed_whole_v2}; }
+
+struct owner_t
+  {
+  enum inner_e
+    {
+    v1,
+    v2,
+    count
+    };
+
+  friend consteval auto adl_enum_bounds(inner_e) { return simple_enum::adl_info{v1, v2}; }
+  };
+
 struct not_enum_t
   {
   static constexpr int first{1};
@@ -252,6 +351,27 @@ static_assert(not concepts::bounded_enum<only_first_e>);
 static_assert(not concepts::bounded_enum<only_last_e>);
 static_assert(not concepts::bounded_enum<int>);
 static_assert(not concepts::bounded_enum<not_enum_t>);
+
+static_assert(concepts::enumerator_after_last<with_count_e>);
+static_assert(concepts::enumerator_after_last<with_count_e const>);
+static_assert(concepts::enumerator_after_last<negative_with_count_e>);
+static_assert(concepts::enumerator_after_last<wrong_last_e>);
+static_assert(concepts::enumerator_after_last<bool_with_next_e>);
+static_assert(concepts::enumerator_after_last<unfixed_with_count_e>);
+static_assert(concepts::enumerator_after_last<owner_t::inner_e>);
+static_assert(not concepts::enumerator_after_last<adl_bounded_e>);
+static_assert(not concepts::enumerator_after_last<info_bounded_e>);
+static_assert(not concepts::enumerator_after_last<internally_bounded_e>);
+static_assert(not concepts::enumerator_after_last<weak_e>);
+static_assert(not concepts::enumerator_after_last<with_gap_e>);
+static_assert(not concepts::enumerator_after_last<up_to_largest_e>);
+static_assert(not concepts::enumerator_after_last<unfixed_part_e>);
+static_assert(not concepts::enumerator_after_last<unfixed_whole_e>);
+static_assert(not concepts::enumerator_after_last<unbounded_e>);
+static_assert(not concepts::enumerator_after_last<int>);
+
+// such an enumeration has bounds, using them is an error: tests/compile_fail/enumerator_after_last.cc
+static_assert(concepts::bounded_enum<with_count_e>);
 
 // the bounds of a const enumeration are those of the enumeration, whatever the way they are declared
 static_assert(simple_enum::limits::min<adl_bounded_e const>() == adl_bounded_e::v1);

@@ -104,10 +104,6 @@ set_target_properties(
              CXX_EXTENSIONS OFF
              CXX_SCAN_FOR_MODULES ${SIMPLE_ENUM_ENABLE_MODULE})
 
-if(SIMPLE_ENUM_OPT_IN_STATIC_ASSERTS)
-  target_compile_definitions(simple_enum INTERFACE SIMPLE_ENUM_OPT_IN_STATIC_ASSERTS=1)
-endif()
-
 install(
   TARGETS simple_enum
   EXPORT simple_enum_targets

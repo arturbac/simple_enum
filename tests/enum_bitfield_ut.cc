@@ -38,11 +38,11 @@ enum struct large_enum_t {
     first = v0, last = v39
 };
 
-// before_first and count are enumerators outside of the bounds, they have no bit
-enum struct with_count_e { before_first, v0, v1, v2, count };
-consteval auto adl_enum_bounds(with_count_e) { return simple_enum::adl_info{with_count_e::v0, with_count_e::v2}; }
+// before_first and far are enumerators outside of the bounds, they have no bit
+enum struct with_outside_e { before_first, v0, v1, v2, far = 8 };
+consteval auto adl_enum_bounds(with_outside_e) { return simple_enum::adl_info{with_outside_e::v0, with_outside_e::v2}; }
 
-static_assert( enum_mask_v<with_count_e> == 0b111);
+static_assert( enum_mask_v<with_outside_e> == 0b111);
 static_assert( enum_mask_v<color_t> == 0b1111);
 static_assert( enum_mask_v<permission_t> == 0b1000000010001);
 static_assert( enum_mask_v<large_enum_t> == 0b11111101'11111111'11111111'11011111'11111111
@@ -138,10 +138,10 @@ int main()
 
     "write_outside_of_the_bounds"_test = []
     {
-      using enum with_count_e;
-      for(with_count_e const outside: {before_first, count})
+      using enum with_outside_e;
+      for(with_outside_e const outside: {before_first, far})
         {
-        enum_bitfield_t<with_count_e> bits{v1};
+        enum_bitfield_t<with_outside_e> bits{v1};
         bits[outside] = true;
         expect(bits == enum_bitfield_t{v1}) << "setting a value without a bit changed the bits to" << int(bits.bits_);
         bits.at(outside) = false;
@@ -197,9 +197,9 @@ int main()
 
     "read_outside_of_the_bounds"_test = []
     {
-      using enum with_count_e;
-      auto const all{enum_bitfield_t<with_count_e>::full_mask()};
-      for(with_count_e const outside: {before_first, count})
+      using enum with_outside_e;
+      auto const all{enum_bitfield_t<with_outside_e>::full_mask()};
+      for(with_outside_e const outside: {before_first, far})
         {
         expect(not all[outside]) << "a value without a bit is set in the full mask:" << static_cast<int>(outside);
         expect(not all.at(outside)) << "a value without a bit is set in the full mask:" << static_cast<int>(outside);
