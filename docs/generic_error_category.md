@@ -30,7 +30,7 @@ enum class function_error
 
 ## Simplified modern adl way using only adl_enum_bounds
 
-Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass last argument as true declaring it as error enum:
+Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass `true` as the third argument declaring it as error enum:
 
 ```cpp
 consteval auto adl_enum_bounds(function_error) 

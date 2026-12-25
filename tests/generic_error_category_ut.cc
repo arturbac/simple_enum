@@ -290,13 +290,11 @@ namespace test_category_name
 static_assert(simple_enum::adl_info{named_in_adl_info::failed, named_in_adl_info::unknown}.category_name.empty());
 static_assert(simple_enum::adl_info{named_in_adl_info::failed, named_in_adl_info::unknown, true}.category_name.empty());
 static_assert(adl_enum_bounds(named_in_adl_info{}).category_name == "my.client"sv);
-#ifndef SIMPLE_ENUM_CXX_MODULE
-static_assert(simple_enum::detail::adl_info_category_named<named_in_adl_info>);
-static_assert(simple_enum::detail::adl_info_category_named<named_without_zero>);
-static_assert(not simple_enum::detail::adl_info_category_named<empty_name>);
-static_assert(not simple_enum::detail::adl_info_category_named<test_error_modern>);
-static_assert(not simple_enum::detail::adl_info_category_named<int>);
-#endif
+static_assert(simple_enum::concepts::adl_info_category_named<named_in_adl_info>);
+static_assert(simple_enum::concepts::adl_info_category_named<named_without_zero>);
+static_assert(not simple_enum::concepts::adl_info_category_named<empty_name>);
+static_assert(not simple_enum::concepts::adl_info_category_named<test_error_modern>);
+static_assert(not simple_enum::concepts::adl_info_category_named<int>);
 
 static_assert(noexcept(simple_enum::make_error_code(named_in_adl_info::failed)));
 static_assert(noexcept(simple_enum::make_unexpected_ec(named_in_adl_info::failed)));

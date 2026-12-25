@@ -107,7 +107,7 @@ template<bounded_enum enum_type>
 struct enum_size_t
   {
   using enum_meta_info = detail::enum_meta_info_t<enum_type>;
-  static constexpr std::size_t value{enum_meta_info::last_index() + 1 - enum_meta_info::first_index()};
+  static constexpr std::size_t value{enum_meta_info::size()};
   };
 
 template<bounded_enum enum_type>

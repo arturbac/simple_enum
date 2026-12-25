@@ -64,7 +64,7 @@ template<std::random_access_iterator iterator>
 constexpr auto drive(iterator it, event_t event) -> std::optional<iterator>
   {
   iterator const before{it};
-  auto const by{static_cast<std::iter_difference_t<iterator>>(event.by)};
+  auto const by{std::iter_difference_t<iterator>(event.by)};
   bool correct{};
   switch(event.kind)
     {
@@ -100,9 +100,7 @@ template<std::random_access_iterator iterator>
 [[nodiscard]]
 constexpr auto is_at(iterator it, state_t state, iterator other, state_t other_state) -> bool
   {
-  auto const difference{
-    static_cast<std::ptrdiff_t>(state.position) - static_cast<std::ptrdiff_t>(other_state.position)
-  };
+  auto const difference{std::ptrdiff_t(state.position) - std::ptrdiff_t(other_state.position)};
   return it - other == difference and other - it == -difference and (it == other) == (difference == 0)
          and (it != other) == (difference != 0) and (it < other) == (difference < 0)
          and (it > other) == (difference > 0) and (it <= other) == (difference <= 0)
@@ -121,8 +119,7 @@ constexpr auto conforms(
   auto const value_is_correct{[&]
                               {
                                 return *it == values[state.position] and *it.operator->() == values[state.position]
-                                       and view.begin()[static_cast<std::ptrdiff_t>(state.position)]
-                                             == values[state.position];
+                                       and view.begin()[std::ptrdiff_t(state.position)] == values[state.position];
                               }};
   return is_at(it, state, view.begin(), state_t{0}) and is_at(it, state, view.end(), state_t{values.size()})
          and (state.position == values.size() or value_is_correct());

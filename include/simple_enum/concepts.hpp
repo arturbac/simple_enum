@@ -61,9 +61,25 @@ namespace concepts
 
 namespace detail
   {
-  // defined in simple_enum.hpp
-  template<concepts::bounded_enum enum_type>
-  struct enum_base_info_t;
+  /// The bounds from the enumerators first and last.
+  template<concepts::internaly_bounded_enum enumeration>
+  struct internal_bounds_t
+    {
+    static constexpr auto first{enumeration::first};
+    static constexpr auto last{enumeration::last};
+    };
+
+  /// The only place with the order of the three ways of declaring the bounds.
+  template<concepts::bounded_enum enumeration>
+  consteval auto get_meta_info()
+    {
+    if constexpr(concepts::has_valid_adl_enum_bounds<enumeration>)
+      return adl_enum_bounds(enumeration{});
+    else if constexpr(concepts::has_info_specialization<enumeration>)
+      return info<std::remove_const_t<enumeration>>{};
+    else
+      return internal_bounds_t<enumeration>{};
+    }
   }  // namespace detail
 
 namespace concepts
@@ -78,8 +94,13 @@ namespace concepts
   template<typename enumeration>
   concept last_without_successor = bounded_enum<enumeration>
     and (not fixed_underlying_type<enumeration>
-         or std::to_underlying(detail::enum_base_info_t<enumeration>::last())
+         or std::to_underlying(detail::get_meta_info<enumeration>().last)
               == std::numeric_limits<std::underlying_type_t<enumeration>>::max());
+
+  /// The function adl_enum_bounds gives a name of the error category.
+  template<typename enumeration>
+  concept adl_info_category_named = has_valid_adl_enum_bounds<enumeration>
+    and requires { requires not adl_enum_bounds(enumeration{}).category_name.empty(); };
   // clang-format on
   }  // namespace concepts
 

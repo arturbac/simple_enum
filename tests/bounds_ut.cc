@@ -65,11 +65,25 @@ template<typename type>
 concept has_enum_size = requires { typename simple_enum::enum_size_t<type>; };
 
 template<typename type>
-concept has_indexed_access = requires {
-  simple_enum::enum_size<type>();
-  simple_enum::enum_value_at_index<type>(0U);
-  simple_enum::enum_name_at_index<type>(0U);
-};
+concept has_size_function = requires { simple_enum::enum_size<type>(); };
+
+template<typename type>
+concept has_value_at_index = requires { simple_enum::enum_value_at_index<type>(0U); };
+
+template<typename type>
+concept has_name_at_index = requires { simple_enum::enum_name_at_index<type>(0U); };
+
+template<typename type>
+concept has_lower_limit = requires { simple_enum::limits::min<type>(); };
+
+template<typename type>
+concept has_upper_limit = requires { simple_enum::limits::max<type>(); };
+
+template<typename type>
+concept has_enum_enumerations = requires { simple_enum::enum_enumerations<type>(); };
+
+template<typename type>
+concept has_enum_names = requires { simple_enum::enum_names<type>(); };
 
 template<typename type>
 concept has_enum_view = requires { typename simple_enum::enum_view<type>; };
@@ -78,14 +92,18 @@ template<typename type>
 concept has_enum_bitfield = requires { typename simple_enum::enum_bitfield_t<type>; };
 
 template<typename type>
-concept has_everything = has_enum_name<type> and has_enum_index<type> and has_value_check<type> and has_enum_cast<type>
-                         and has_index_to_enumeration<type> and has_index_check<type> and has_enum_size<type>
-                         and has_indexed_access<type> and has_enum_view<type> and has_enum_bitfield<type>;
+concept has_everything
+  = has_enum_name<type> and has_enum_index<type> and has_value_check<type> and has_enum_cast<type>
+    and has_index_to_enumeration<type> and has_index_check<type> and has_enum_size<type> and has_size_function<type>
+    and has_value_at_index<type> and has_name_at_index<type> and has_lower_limit<type> and has_upper_limit<type>
+    and has_enum_enumerations<type> and has_enum_names<type> and has_enum_view<type> and has_enum_bitfield<type>;
 
 template<typename type>
-concept has_anything = has_enum_name<type> or has_enum_index<type> or has_value_check<type> or has_enum_cast<type>
-                       or has_index_to_enumeration<type> or has_index_check<type> or has_enum_size<type>
-                       or has_indexed_access<type> or has_enum_view<type> or has_enum_bitfield<type>;
+concept has_anything
+  = has_enum_name<type> or has_enum_index<type> or has_value_check<type> or has_enum_cast<type>
+    or has_index_to_enumeration<type> or has_index_check<type> or has_enum_size<type> or has_size_function<type>
+    or has_value_at_index<type> or has_name_at_index<type> or has_lower_limit<type> or has_upper_limit<type>
+    or has_enum_enumerations<type> or has_enum_names<type> or has_enum_view<type> or has_enum_bitfield<type>;
 
 static_assert(has_everything<bounded_e>);
 static_assert(not has_anything<unbounded_e>);

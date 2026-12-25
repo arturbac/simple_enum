@@ -32,10 +32,6 @@ namespace detail
     { std::is_error_code_enum<ErrorEnum>::category_name } -> std::same_as<std::string_view const &>;
   };
 
-  template<typename ErrorEnum>
-  concept adl_info_category_named = has_valid_adl_enum_bounds<ErrorEnum>
-                                    and requires { requires not adl_enum_bounds(ErrorEnum{}).category_name.empty(); };
-
   template<concepts::error_enum ErrorEnum>
   struct cxx20_generic_error_category_name
     {
@@ -53,7 +49,7 @@ namespace detail
       constexpr std::string_view name{std::is_error_code_enum<ErrorEnum>::category_name};
       return as_basic_fixed_string<char, name.size()>(name.data());
       }
-    else if constexpr(adl_info_category_named<ErrorEnum>)
+    else if constexpr(concepts::adl_info_category_named<ErrorEnum>)
       {
       constexpr std::string_view name{adl_enum_bounds(ErrorEnum{}).category_name};
       return as_basic_fixed_string<char, name.size()>(name.data());

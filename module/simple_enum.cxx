@@ -20,6 +20,7 @@ using simple_enum::enum_concept;
 
 namespace concepts
   {
+  using simple_enum::concepts::adl_info_category_named;
   using simple_enum::concepts::bounded_enum;
   using simple_enum::concepts::declared_error_code;
   using simple_enum::concepts::enum_concept;

@@ -18,6 +18,9 @@ note: because 'state_e' does not satisfy 'bounded_enum'
 note: because 'state_e' does not satisfy 'has_valid_adl_enum_bounds'
 ```
 
+One valid declaration is enough: a wrong one is not reported when the bounds are also declared in another of the three
+ways.
+
 The library does not check that the bounds name the real first and last value: a value outside of them has an empty name.
 `enumeration_name_v`, the name of the type itself, needs no bounds.
 

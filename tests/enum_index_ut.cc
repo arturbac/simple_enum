@@ -6,6 +6,7 @@
 #endif
 #include "simple_enum_tests.hpp"
 #include <cstdint>
+#include <limits>
 
 using simple_enum::emum_index_to_enumeration;
 using simple_enum::enum_index;
@@ -46,6 +47,34 @@ enum struct E3 : int8_t
   first = _1,
   last = _6
   };
+
+// the last value is the largest one of a signed type, so last + 1 does not exist
+enum struct int_max_e : int
+  {
+  v1 = std::numeric_limits<int>::max() - 2,
+  v2,
+  v3,
+  first = v1,
+  last = v3
+  };
+
+enum struct int64_max_e : std::int64_t
+  {
+  v1 = std::numeric_limits<std::int64_t>::max() - 2,
+  v2,
+  v3,
+  first = v1,
+  last = v3
+  };
+
+static_assert(enum_size_v<int_max_e> == 3);
+static_assert(enum_size_v<int64_max_e> == 3);
+static_assert(enum_index(int_max_e::v3).value() == 2);
+static_assert(enum_index(int64_max_e::v3).value() == 2);
+static_assert(emum_index_to_enumeration<int_max_e>(2).value() == int_max_e::v3);
+static_assert(emum_index_to_enumeration<int64_max_e>(2).value() == int64_max_e::v3);
+static_assert(emum_index_to_enumeration<int_max_e>(3).error() == enum_index_error::out_of_range);
+static_assert(emum_index_to_enumeration<int64_max_e>(3).error() == enum_index_error::out_of_range);
 
 static_assert(enum_size_v<E> == 16);
 static_assert(enum_size_v<strong_typed> == 3);

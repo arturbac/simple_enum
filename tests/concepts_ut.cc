@@ -4,6 +4,28 @@
 #ifndef SIMPLE_ENUM_CXX_MODULE
 // first, so that the header is checked without any other one before it
 #include <simple_enum/concepts.hpp>
+
+// concepts.hpp is the only header so far: a concept may not be false because another header is missing
+namespace concepts_alone
+  {
+enum struct full_e : bool
+  {
+  no,
+  yes,
+  first = no,
+  last = yes
+  };
+
+enum struct part_e : bool
+  {
+  no,
+  first = no,
+  last = no
+  };
+
+static_assert(simple_enum::concepts::last_without_successor<full_e>);
+static_assert(not simple_enum::concepts::last_without_successor<part_e>);
+  }  // namespace concepts_alone
 #endif
 #include "simple_enum_tests.hpp"
 #include <cstdint>

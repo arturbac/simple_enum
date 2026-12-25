@@ -13,31 +13,6 @@
 #include <array>
 #include "detail/static_call_operator_prolog.h"
 
-namespace simple_enum::inline v0_9
-  {
-namespace detail
-  {
-  /// The bounds from the enumerators first and last.
-  template<concepts::internaly_bounded_enum enumeration>
-  struct internal_bounds_t
-    {
-    static constexpr auto first{enumeration::first};
-    static constexpr auto last{enumeration::last};
-    };
-
-  template<bounded_enum enumeration>
-  consteval auto get_meta_info()
-    {
-    if constexpr(detail::has_valid_adl_enum_bounds<enumeration>)
-      return adl_enum_bounds(enumeration{});
-    else if constexpr(has_info_specialization<enumeration>)
-      return info<std::remove_const_t<enumeration>>{};
-    else
-      return internal_bounds_t<enumeration>{};
-    }
-  }  // namespace detail
-  }  // namespace simple_enum::inline v0_9
-
 // this namespace is for reducing time crunching source location and .text data
 namespace se
   {
@@ -291,7 +266,9 @@ namespace detail
 
     static constexpr auto last_index() noexcept { return simple_enum::detail::to_underlying(emum_info_.last); }
 
-    static constexpr auto size() noexcept -> std::size_t { return last_index() - first_index() + 1; }
+    // unsigned: the largest value of a signed type has no next one
+    static constexpr auto size() noexcept -> std::size_t
+      { return std::size_t(last_index()) - std::size_t(first_index()) + 1; }
     };
 
   template<bounded_enum enum_type>
