@@ -50,10 +50,13 @@ jobs:
     - name: Install gcc 15
       run: |
         apt-get update -qq
-        apt-get install -y -qq --no-install-recommends ccache cmake ca-certificates git gpg gpg-agent ninja-build software-properties-common wget
+        apt-get install -y -qq --no-install-recommends ccache ca-certificates git gpg gpg-agent software-properties-common wget
         add-apt-repository -y -n ppa:ubuntu-toolchain-r/test
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends gcc-15 g++-15
+
+    # The CMake of the base system (3.28) is too old: the newest release of CMake and Ninja
+    - uses: lukka/get-cmake@latest
 
     - name: Install clang ${{ matrix.version }}
       if: matrix.compiler == 'clang'
