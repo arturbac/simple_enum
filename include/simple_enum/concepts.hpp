@@ -25,31 +25,35 @@ namespace concepts
   template<typename T>
   concept strong_enum = enum_concept<T> and not std::convertible_to<T, std::underlying_type_t<T>>;
 
-  /// The function adl_enum_bounds found by ADL returns adl_info of the same enumeration.
+  // clang-format off
+  /// The function adl_enum_bounds found by ADL returns adl_info of the same enumeration, with first <= last.
   template<typename enumeration>
-  concept has_valid_adl_enum_bounds = requires(enumeration e) {
-    { adl_enum_bounds(e) } -> std::same_as<adl_info<enumeration>>;
+  concept has_valid_adl_enum_bounds = enum_concept<enumeration> and requires(enumeration e) {
+    { adl_enum_bounds(e) } -> std::same_as<adl_info<std::remove_const_t<enumeration>>>;
+    requires std::to_underlying(adl_enum_bounds(enumeration{}).first)
+               <= std::to_underlying(adl_enum_bounds(enumeration{}).last);
   };
 
-  // clang-format off
-  /// The enumerators first and last are declared in the enumeration itself.
+  /// The enumerators first and last are declared in the enumeration itself, with first <= last.
   template<typename T>
   concept internaly_bounded_enum = enum_concept<T> and requires {
-    { T::first } -> std::same_as<T>;
-    { T::last } -> std::same_as<T>;
-    requires std::to_underlying(T::last) >= std::to_underlying(T::first);
+    { T::first } -> std::same_as<std::remove_const_t<T>>;
+    { T::last } -> std::same_as<std::remove_const_t<T>>;
+    requires std::to_underlying(T::first) <= std::to_underlying(T::last);
   };
 
-  /// The template simple_enum::info is specialized for the enumeration.
+  /// The template simple_enum::info is specialized for the enumeration with its own values, with first <= last.
   template<typename enumeration>
-  concept has_info_specialization = requires {
-    { info<enumeration>::first } -> std::convertible_to<decltype(info<enumeration>::last)>;
-    { info<enumeration>::last } -> std::convertible_to<decltype(info<enumeration>::first)>;
-    requires info<enumeration>::first <= info<enumeration>::last;
+  concept has_info_specialization = enum_concept<enumeration> and requires {
+    requires std::same_as<decltype(info<std::remove_const_t<enumeration>>::first), enumeration const>;
+    requires std::same_as<decltype(info<std::remove_const_t<enumeration>>::last), enumeration const>;
+    requires std::to_underlying(info<std::remove_const_t<enumeration>>::first)
+               <= std::to_underlying(info<std::remove_const_t<enumeration>>::last);
   };
   // clang-format on
 
-  /// The bounds of the enumeration are declared in one of the three ways.
+  /// The bounds of the enumeration are declared in one of the three ways. Every way accepts the same types: an
+  /// enumeration, also const, whose bounds are its own values in the right order.
   template<typename enumeration>
   concept bounded_enum = has_valid_adl_enum_bounds<enumeration> or has_info_specialization<enumeration>
                          or internaly_bounded_enum<enumeration>;

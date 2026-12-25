@@ -9,8 +9,8 @@
 
 Everything that uses the range of an enumeration (`enum_name`, `enum_cast`, `enum_index`, `enum_size_v`, access by index,
 `enum_view`, `enum_bitfield_t`) accepts only an enumeration with both bounds; there is no default range. An enumeration
-without bounds, with only one of `first` and `last`, with a misspelled name of `adl_enum_bounds` or with another result
-of this function does not compile. The message of the compiler names the concept `bounded_enum` and the ways to satisfy
+without bounds, with only one of `first` and `last`, with a misspelled name of `adl_enum_bounds`, with another result of
+this function, with bounds of another type or with `first > last` does not compile. The message of the compiler names the concept `bounded_enum` and the ways to satisfy
 it:
 
 ```

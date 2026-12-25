@@ -21,8 +21,8 @@ namespace detail
   template<concepts::internaly_bounded_enum enumeration>
   struct internal_bounds_t
     {
-    static constexpr enumeration first{enumeration::first};
-    static constexpr enumeration last{enumeration::last};
+    static constexpr auto first{enumeration::first};
+    static constexpr auto last{enumeration::last};
     };
 
   template<bounded_enum enumeration>
@@ -31,7 +31,7 @@ namespace detail
     if constexpr(detail::has_valid_adl_enum_bounds<enumeration>)
       return adl_enum_bounds(enumeration{});
     else if constexpr(has_info_specialization<enumeration>)
-      return info<enumeration>{};
+      return info<std::remove_const_t<enumeration>>{};
     else
       return internal_bounds_t<enumeration>{};
     }

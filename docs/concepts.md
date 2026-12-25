@@ -7,9 +7,9 @@ The header `simple_enum/concepts.hpp` holds only the concepts for enumerations a
 |---|---|
 | `enum_concept` | every enumeration |
 | `strong_enum` | an enumeration without an implicit conversion to its underlying type |
-| `bounded_enum` | a type with bounds declared in one of the [three ways](enum_bounds.md) |
-| `has_valid_adl_enum_bounds` | a type whose `adl_enum_bounds` returns `adl_info` of the same type |
-| `has_info_specialization` | a type with a specialization of `simple_enum::info` where `first <= last` |
+| `bounded_enum` | an enumeration, also `const`, with bounds declared in one of the [three ways](enum_bounds.md) |
+| `has_valid_adl_enum_bounds` | an enumeration whose `adl_enum_bounds` returns `adl_info` of the same enumeration where `first <= last` |
+| `has_info_specialization` | an enumeration with a specialization of `simple_enum::info` that holds values of the same enumeration where `first <= last` |
 | `internaly_bounded_enum` | an enumeration with the enumerators `first` and `last` where `first <= last` |
 | `fixed_underlying_type` | an enumeration with a given underlying type, also every `enum class` |
 | `last_without_successor` | an enumeration with bounds whose last value may have no next value: it is the largest value of the underlying type, or the type is not given |
