@@ -1539,7 +1539,7 @@ namespace detail
   struct swap_expected_t
     {
     template<typename T, typename E>
-    constexpr void operator()(expected<T, E> & l, expected<T, E> & r) const noexcept(detail::swap_no_throw<T, E>)
+    static constexpr void operator()(expected<T, E> & l, expected<T, E> & r) noexcept(detail::swap_no_throw<T, E>)
       requires concepts::swap_constraints<T, E>
       {
       if(l.has_value() && r.has_value())

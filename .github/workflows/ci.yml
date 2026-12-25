@@ -20,11 +20,12 @@ jobs:
   linux:
     name: ${{ matrix.compiler }}-${{ matrix.version }} ${{ matrix.preset }}
     runs-on: ubuntu-24.04
+    container: ubuntu:24.04
     strategy:
       fail-fast: false
       matrix:
         compiler: [ clang ]
-        version: [ 19, 20, 23 ]
+        version: [ 22, 23 ]
         preset:
           - ci-clang-libstdc++
           - ci-module-clang-libstdc++
@@ -32,59 +33,68 @@ jobs:
           - ci-module-clang-libc++
           - ci-clang-libstdc++-c++26
           - ci-clang-libc++-c++26
-        exclude:
-          - { version: 19, preset: ci-module-clang-libstdc++ }
-          - { version: 19, preset: ci-clang-libstdc++-c++26 }
-          - { version: 19, preset: ci-clang-libc++-c++26 }
         include:
-          - { compiler: gcc, version: 14, preset: ci-gcc }
-          - { compiler: gcc, version: 14, preset: ci-gcc-c++26 }
+          - { compiler: gcc, version: 15, preset: ci-gcc }
+          - { compiler: gcc, version: 15, preset: ci-gcc-c++26 }
+    defaults:
+      run:
+        shell: bash
     env:
+      DEBIAN_FRONTEND: noninteractive
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: /opt/ccache
+      CCACHE_MAXSIZE: 200M
+      CPM_SOURCE_CACHE: /opt/cpm
     steps:
-    - uses: actions/checkout@v4
-
-    - uses: lukka/get-cmake@latest
+    # The base system has the C++ library of gcc 14; gcc 15 is the minimum, also for clang with libstdc++
+    - name: Install gcc 15
+      run: |
+        apt-get update -qq
+        apt-get install -y -qq --no-install-recommends ccache cmake ca-certificates git gpg gpg-agent ninja-build software-properties-common wget
+        add-apt-repository -y -n ppa:ubuntu-toolchain-r/test
+        apt-get update -qq
+        apt-get install -y -qq --no-install-recommends gcc-15 g++-15
 
     - name: Install clang ${{ matrix.version }}
       if: matrix.compiler == 'clang'
       run: |
         V=${{ matrix.version }}
-        wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
-        echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-$V main" | sudo tee /etc/apt/sources.list.d/llvm.list
-        sudo apt-get update -qq
-        sudo apt-get install -y -qq --no-install-recommends clang-$V libc++-$V-dev libc++abi-$V-dev clang-tools-$V
-        echo "/usr/lib/llvm-$V/bin" >> $GITHUB_PATH
+        wget -qO /etc/apt/trusted.gpg.d/apt.llvm.org.asc https://apt.llvm.org/llvm-snapshot.gpg.key
+        echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-$V main" > /etc/apt/sources.list.d/llvm.list
+        apt-get update -qq
+        apt-get install -y -qq --no-install-recommends clang-$V clang-tools-$V lld-$V libclang-rt-$V-dev libc++-$V-dev libc++abi-$V-dev
+        echo "/usr/lib/llvm-$V/bin" >> "$GITHUB_PATH"
 
     - name: Select gcc ${{ matrix.version }}
       if: matrix.compiler == 'gcc'
       run: |
-        mkdir -p $HOME/.local/gcc-bin
-        ln -s /usr/bin/gcc-${{ matrix.version }} $HOME/.local/gcc-bin/gcc
-        ln -s /usr/bin/g++-${{ matrix.version }} $HOME/.local/gcc-bin/g++
-        echo "$HOME/.local/gcc-bin" >> $GITHUB_PATH
+        mkdir -p /opt/gcc-bin
+        ln -s /usr/bin/gcc-${{ matrix.version }} /opt/gcc-bin/gcc
+        ln -s /usr/bin/g++-${{ matrix.version }} /opt/gcc-bin/g++
+        echo /opt/gcc-bin >> "$GITHUB_PATH"
 
     - name: Compiler version
-      run: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }} --version
+      run: ${{ matrix.compiler == 'clang' && 'clang++' || 'g++' }} -v
+
+    - uses: actions/checkout@v4
 
     # glaze is tracked from main, so the dependency cache is refreshed daily
     - name: Cache key date
       id: date
-      run: echo "date=$(date -u +%Y%m%d)" >> $GITHUB_OUTPUT
+      run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
     - name: Cache CPM sources
       uses: actions/cache@v4
       with:
-        path: ~/.cache/CPM
-        key: cpm-linux-${{ hashFiles('CMakeLists.txt', 'tests/CMakeLists.txt', 'cmake/get_cpm.cmake') }}-${{ steps.date.outputs.date }}
+        path: /opt/cpm
+        key: cpm-container-${{ hashFiles('CMakeLists.txt', 'tests/CMakeLists.txt', 'cmake/get_cpm.cmake') }}-${{ steps.date.outputs.date }}
 
-    - name: Set CPM cache dir
-      run: echo "CPM_SOURCE_CACHE=$HOME/.cache/CPM" >> $GITHUB_ENV
-
-    - uses: hendrikmuhs/ccache-action@v1.2
+    - name: Cache ccache
+      uses: actions/cache@v4
       with:
-        key: ${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}
-        max-size: 200M
+        path: /opt/ccache
+        key: ccache-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-${{ github.run_id }}
+        restore-keys: ccache-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-
 
     - name: ${{ matrix.preset }}
       run: cmake --workflow --preset="${{ matrix.preset }}"

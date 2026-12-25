@@ -52,6 +52,7 @@ if(SIMPLE_ENUM_ENABLE_MODULE)
   set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
   add_library(simple_enum STATIC)
+  target_compile_features(simple_enum PUBLIC cxx_std_23)
   target_compile_definitions(simple_enum PUBLIC SIMPLE_ENUM_CXX_MODULE)
   target_sources(
     simple_enum
@@ -75,6 +76,7 @@ if(SIMPLE_ENUM_ENABLE_MODULE)
 else()
   set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
   add_library(simple_enum INTERFACE)
+  target_compile_features(simple_enum INTERFACE cxx_std_23)
   target_sources(
     simple_enum
     INTERFACE FILE_SET
