@@ -18,6 +18,9 @@ In below enumeration
 enum struct permission_t { read = -1, write = 2, execute = 3, first = read, last = execute };
 ```
 
+Only the values inside of the [bounds](enum_bounds.md) have a bit. An enumerator outside of them, for example `count` after
+the last value, is allowed: writing it does nothing and reading it gives `false`.
+
 ## `enum_bitfield_t` Interface
 
 ```cpp

@@ -37,6 +37,7 @@ namespace detail
   constexpr bool test_bit(auto bits, size_t ix) noexcept { return ((bits >> ix) & 1u) != 0; }
 
   ///@brief A proxy object to get/set a specific bit in the parent bitfield.
+  /// A value outside of the bounds of the enumeration has no bit: writing it does nothing, reading it gives false.
   template<typename parent_type, bounded_enum enumeration>
   struct bit_proxy_t
     {
@@ -47,13 +48,15 @@ namespace detail
 
     constexpr auto operator=(std::same_as<bool> auto const bit_value) noexcept -> bit_proxy_t &
       {
-      auto const offset = *enum_index(value_);
-      auto const mask = storage_t(1) << offset;
+      if(auto const index{enum_index(value_)}; index) [[likely]]
+        {
+        auto const mask{storage_t(1) << *index};
 
-      if(bit_value)
-        parent_.bits_ |= mask;
-      else
-        parent_.bits_ &= ~mask;
+        if(bit_value)
+          parent_.bits_ |= mask;
+        else
+          parent_.bits_ &= ~mask;
+        }
 
       return *this;
       }
@@ -61,8 +64,8 @@ namespace detail
     [[nodiscard]]
     constexpr operator bool() const noexcept
       {
-      return test_bit(parent_.bits_, *enum_index(value_));
-      // return ((parent_.bits_ >> *enum_index(value_)) & 1u) != 0;
+      auto const index{enum_index(value_)};
+      return index and test_bit(parent_.bits_, *index);
       }
     };
 
