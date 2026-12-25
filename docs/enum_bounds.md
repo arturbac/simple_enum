@@ -44,6 +44,7 @@ constexpr auto adl_enum_bounds(enumeration) -> simple_enum::adl_info<enumeration
 ```
 
 - **Expected Return**: An instance of `adl_info<enumeration>` constructed with the first and last bounds of the enumeration. enumeration function argument should be ignored and used only to enable (ADL) lookup.
+- **Error codes**: the optional third argument `true` declares an enumeration of error codes, the optional fourth one is the name of its error category; see [`generic_error_category`](generic_error_category.md).
 
 ## Template Deduction Guide
 

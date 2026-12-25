@@ -224,8 +224,117 @@ namespace test_adl_enum_bounds_error_code
   }  // namespace test_adl_enum_bounds_error_code
   }  // namespace test_non_adl_decl_error_code
 
+namespace test_category_name
+  {
+// the texts of the names are followed by other characters, not by a zero
+inline constexpr std::string_view longer_text{"adl.name and more"};
+
+enum struct named_in_adl_info : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_in_adl_info)
+  {
+  using enum named_in_adl_info;
+  return simple_enum::adl_info{failed, unknown, true, "my.client"};
+  }
+
+enum struct named_without_zero : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_without_zero)
+  {
+  using enum named_without_zero;
+  return simple_enum::adl_info{failed, unknown, true, longer_text.substr(0, 8)};
+  }
+
+enum struct empty_name : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(empty_name)
+  {
+  using enum empty_name;
+  return simple_enum::adl_info{failed, unknown, true, ""};
+  }
+
+// the specialization comes before adl_info
+enum struct named_twice : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_twice)
+  {
+  using enum named_twice;
+  return simple_enum::adl_info{failed, unknown, true, "from adl_info"};
+  }
+  }  // namespace test_category_name
+
+template<>
+struct std::is_error_code_enum<test_category_name::named_twice> : true_type
+  {
+  static constexpr std::string_view category_name{std::string_view{"from specialization and more"}.substr(0, 19)};
+  };
+
+namespace test_category_name
+  {
+static_assert(simple_enum::adl_info{named_in_adl_info::failed, named_in_adl_info::unknown}.category_name.empty());
+static_assert(simple_enum::adl_info{named_in_adl_info::failed, named_in_adl_info::unknown, true}.category_name.empty());
+static_assert(adl_enum_bounds(named_in_adl_info{}).category_name == "my.client"sv);
+#ifndef SIMPLE_ENUM_CXX_MODULE
+static_assert(simple_enum::detail::adl_info_category_named<named_in_adl_info>);
+static_assert(simple_enum::detail::adl_info_category_named<named_without_zero>);
+static_assert(not simple_enum::detail::adl_info_category_named<empty_name>);
+static_assert(not simple_enum::detail::adl_info_category_named<test_error_modern>);
+static_assert(not simple_enum::detail::adl_info_category_named<int>);
+#endif
+
+static_assert(noexcept(simple_enum::make_error_code(named_in_adl_info::failed)));
+static_assert(noexcept(simple_enum::make_unexpected_ec(named_in_adl_info::failed)));
+static_assert(noexcept(simple_enum::generic_error_category<named_in_adl_info>::instance()));
+  }  // namespace test_category_name
+
 namespace
   {
+template<typename enumeration>
+auto category_name_of() -> std::string_view
+  { return simple_enum::generic_error_category<enumeration>::instance().name(); }
+
+suite category_name_tests = []
+{
+  using namespace boost::ut;
+  using namespace test_category_name;
+
+  "name from adl_info"_test = []
+  {
+    expect(eq("my.client"sv, category_name_of<named_in_adl_info>()))
+      << "the fourth argument of adl_info is the name";
+    expect(eq("my.client"sv, std::string_view{make_error_code(named_in_adl_info::failed).category().name()}))
+      << "an error code has the category with the name from adl_info";
+  };
+
+  "name from a text without a zero at the end"_test
+    = [] { expect(eq("adl.name"sv, category_name_of<named_without_zero>())) << "the name ends where the view ends"; };
+
+  "empty name in adl_info"_test
+    = [] { expect(eq("Empty Name"sv, category_name_of<empty_name>())) << "an empty name gives the name of the type"; };
+
+  "specialization before adl_info"_test = []
+  {
+    expect(eq("from specialization"sv, category_name_of<named_twice>()))
+      << "the specialization comes first and its name ends where the view ends";
+  };
+};
+
 suite modern_error_category_tests = []
 {
   using namespace boost::ut;

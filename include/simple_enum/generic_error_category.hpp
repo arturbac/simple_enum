@@ -73,7 +73,7 @@ public:
     { return static_cast<enumeration_type>(ev); }
 
   /// Provides access to the singleton instance of the error category.
-  static auto instance() -> generic_error_category const &;
+  static auto instance() noexcept -> generic_error_category const &;
 
   /// Creates a std::error_code from an enumerated error code.
   static auto make_error_code(enumeration_type e) noexcept -> std::error_code;
@@ -87,7 +87,7 @@ public:
  * @return std::error_code The corresponding std::error_code object.
  */
 template<concepts::error_enum ErrorEnum>
-inline auto make_error_code(ErrorEnum e) -> std::error_code
+inline auto make_error_code(ErrorEnum e) noexcept -> std::error_code
   { return {static_cast<int>(e), generic_error_category<ErrorEnum>::instance()}; }
 
 using cxx23::bad_expected_access;
@@ -104,7 +104,7 @@ using expected_ec = expected<T, std::error_code>;
 using unexpected_ec = unexpected<std::error_code>;
 
 template<concepts::error_enum ErrorEnum>
-inline auto make_unexpected_ec(ErrorEnum e) -> unexpected_ec
+inline auto make_unexpected_ec(ErrorEnum e) noexcept -> unexpected_ec
   { return unexpected_ec{make_error_code(e)}; }
 
   }  // namespace simple_enum::inline v0_9
