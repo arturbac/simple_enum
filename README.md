@@ -57,7 +57,7 @@ The inception of this project was driven by the noticeable absence of an efficie
 
 ## Current Development Status
 
-`simple_enum` is under active development. The minimum is **Clang 22** or **GCC 15**; **Clang 23** and **MSVC** are tested too.
+`simple_enum` is under active development. The minimum is **Clang 22** or **GCC 15**, and **CMake 3.31**; **Clang 23**, **GCC 16** and **MSVC** are tested too.
 
 The minimum standard required by `simple_enum` is C++23.
 

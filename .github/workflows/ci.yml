@@ -20,7 +20,7 @@ jobs:
   linux:
     name: ${{ matrix.compiler }}-${{ matrix.version }} ${{ matrix.preset }}
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
+    container: ubuntu:26.04
     strategy:
       fail-fast: false
       matrix:
@@ -34,8 +34,13 @@ jobs:
           - ci-clang-libstdc++-c++26
           - ci-clang-libc++-c++26
         include:
-          - { compiler: gcc, version: 15, preset: ci-gcc }
-          - { compiler: gcc, version: 15, preset: ci-gcc-c++26 }
+          # The C++ library: clang 22 with the one of gcc 15, clang 23 with the one of gcc 16
+          - { version: 22, gcc: 15 }
+          - { version: 23, gcc: 16 }
+          - { compiler: gcc, version: 15, gcc: 15, preset: ci-gcc }
+          - { compiler: gcc, version: 15, gcc: 15, preset: ci-gcc-c++26 }
+          - { compiler: gcc, version: 16, gcc: 16, preset: ci-gcc }
+          - { compiler: gcc, version: 16, gcc: 16, preset: ci-gcc-c++26 }
     defaults:
       run:
         shell: bash
@@ -45,25 +50,20 @@ jobs:
       CCACHE_DIR: /opt/ccache
       CCACHE_MAXSIZE: 200M
       CPM_SOURCE_CACHE: /opt/cpm
+      # clang takes the newest C++ library of gcc that it finds; the one of the matrix is given by name
+      CXXFLAGS: ${{ matrix.compiler == 'clang' && format('--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/{0}', matrix.gcc) || '' }}
     steps:
-    # The base system has the C++ library of gcc 14; gcc 15 is the minimum, also for clang with libstdc++
-    - name: Install gcc 15
+    - name: Install gcc ${{ matrix.gcc }} and tools
       run: |
         apt-get update -qq
-        apt-get install -y -qq --no-install-recommends ccache ca-certificates git gpg gpg-agent software-properties-common wget
-        add-apt-repository -y -n ppa:ubuntu-toolchain-r/test
-        apt-get update -qq
-        apt-get install -y -qq --no-install-recommends gcc-15 g++-15
-
-    # The CMake of the base system (3.28) is too old: the newest release of CMake and Ninja
-    - uses: lukka/get-cmake@latest
+        apt-get install -y -qq --no-install-recommends ca-certificates ccache cmake git ninja-build wget g++-${{ matrix.gcc }}
 
     - name: Install clang ${{ matrix.version }}
       if: matrix.compiler == 'clang'
       run: |
         V=${{ matrix.version }}
         wget -qO /etc/apt/trusted.gpg.d/apt.llvm.org.asc https://apt.llvm.org/llvm-snapshot.gpg.key
-        echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-$V main" > /etc/apt/sources.list.d/llvm.list
+        echo "deb http://apt.llvm.org/resolute/ llvm-toolchain-resolute-$V main" > /etc/apt/sources.list.d/llvm.list
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends clang-$V clang-tools-$V lld-$V libclang-rt-$V-dev libc++-$V-dev libc++abi-$V-dev
         echo "/usr/lib/llvm-$V/bin" >> "$GITHUB_PATH"
@@ -90,14 +90,14 @@ jobs:
       uses: actions/cache@v4
       with:
         path: /opt/cpm
-        key: cpm-container-${{ hashFiles('CMakeLists.txt', 'tests/CMakeLists.txt', 'cmake/get_cpm.cmake') }}-${{ steps.date.outputs.date }}
+        key: cpm-container-26.04-${{ hashFiles('CMakeLists.txt', 'tests/CMakeLists.txt', 'cmake/get_cpm.cmake') }}-${{ steps.date.outputs.date }}
 
     - name: Cache ccache
       uses: actions/cache@v4
       with:
         path: /opt/ccache
-        key: ccache-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-${{ github.run_id }}
-        restore-keys: ccache-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-
+        key: ccache-26.04-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-${{ github.run_id }}
+        restore-keys: ccache-26.04-${{ matrix.compiler }}-${{ matrix.version }}-${{ matrix.preset }}-
 
     - name: ${{ matrix.preset }}
       run: cmake --workflow --preset="${{ matrix.preset }}"
