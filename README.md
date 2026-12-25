@@ -1,11 +1,11 @@
 ![BSL](https://img.shields.io/badge/license-BSL1.0-blue.svg) [![CI](https://github.com/arturbac/simple_enum/actions/workflows/ci.yml/badge.svg)](https://github.com/arturbac/simple_enum/actions/workflows/ci.yml)
-![C++](https://img.shields.io/badge/C%2B%2B-20%20%7C%2023-blue.svg) ![gcc version](https://img.shields.io/badge/gcc-%3E%3D10-green.svg) ![clang version](https://img.shields.io/badge/clang-%3E%3D13-blue.svg)
+![C++](https://img.shields.io/badge/C%2B%2B-23-blue.svg) ![gcc version](https://img.shields.io/badge/gcc-%3E%3D15-green.svg) ![clang version](https://img.shields.io/badge/clang-%3E%3D22-blue.svg)
 ![Version](https://img.shields.io/badge/Version-_VERSION_-blue.svg)
 
 # simple_enum
 
 ## Features
-- **Initial c++ module support** build mode, tested with clang 19 libc++ and clang 20 libc++,libstdc++
+- **Initial c++ module support** build mode, tested with clang 22 and 23, libc++ and libstdc++
 - **Bounded Enum Views**: Provides `enum_view` for iterating over bounded enumerations, leveraging `std::ranges::views`.
 - **Enum to String and Back**: Supports conversion from enum to `std::string_view` and vice versa with minimal compile-time overhead.
 - **Enumeration Indexing**: Offers `enum_index`, allowing for index retrieval of enum values based on compile-time metadata.
@@ -57,9 +57,9 @@ The inception of this project was driven by the noticeable absence of an efficie
 
 ## Current Development Status
 
-`simple_enum` is under active development on **Clang 18**, **GCC 14** and tested on **MSVC** with support on request down to **Clang 13** and**GCC 10**.
+`simple_enum` is under active development. The minimum is **Clang 22** or **GCC 15**, and **CMake 3.31**; **Clang 23**, **GCC 16** and **MSVC** are tested too.
 
-Minimum standard required by `simple_enum` is c++20, but it is tested and adopted to exploit c++23 features where it is possible.
+The minimum standard required by `simple_enum` is C++23.
 
 ## Planned features
 

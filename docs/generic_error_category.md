@@ -1,7 +1,7 @@
 
 # `generic_error_category` Template
 
-This documentation explains how to use the `generic_error_category` template from the `simple_enum` library for handling errors with std::error_code and std::expected, utilizing an example from the `custom_error_example` namespace.
+This documentation explains how to use the `generic_error_category` template from the `simple_enum` library for handling errors with std::error_code and cxx23::expected, utilizing an example from the `custom_error_example` namespace.
 
 ## Including Headers
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28..3.31)
+cmake_minimum_required(VERSION 3.31)
 
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/extract_version.cmake)
 
@@ -52,6 +52,9 @@ if(SIMPLE_ENUM_ENABLE_MODULE)
   set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
   add_library(simple_enum STATIC)
+  target_compile_features(simple_enum PUBLIC cxx_std_23)
+  # gcc warns about every attribute of clang in the headers
+  target_compile_options(simple_enum PUBLIC $<$<CXX_COMPILER_ID:GNU>:-Wno-attributes=clang::>)
   target_compile_definitions(simple_enum PUBLIC SIMPLE_ENUM_CXX_MODULE)
   target_sources(
     simple_enum
@@ -75,6 +78,9 @@ if(SIMPLE_ENUM_ENABLE_MODULE)
 else()
   set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
   add_library(simple_enum INTERFACE)
+  target_compile_features(simple_enum INTERFACE cxx_std_23)
+  # gcc warns about every attribute of clang in the headers
+  target_compile_options(simple_enum INTERFACE $<$<CXX_COMPILER_ID:GNU>:-Wno-attributes=clang::>)
   target_sources(
     simple_enum
     INTERFACE FILE_SET

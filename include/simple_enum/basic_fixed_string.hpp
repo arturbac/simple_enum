@@ -25,13 +25,13 @@ struct basic_fixed_string
   {
   CharT str[N + 1]{};
 
-  constexpr operator CharT const *() const noexcept { return str; }
+  constexpr operator CharT const *() const noexcept [[clang::lifetimebound]] { return str; }
 
-  constexpr CharT const * data() const noexcept { return str; }
+  constexpr CharT const * data() const noexcept [[clang::lifetimebound]] { return str; }
 
-  constexpr auto view() const noexcept { return std::basic_string_view{data(), size()}; }
+  constexpr auto view() const noexcept [[clang::lifetimebound]] { return std::basic_string_view{data(), size()}; }
 
-  constexpr operator std::basic_string_view<CharT>() const noexcept { return view(); }
+  constexpr operator std::basic_string_view<CharT>() const noexcept [[clang::lifetimebound]] { return view(); }
 
   static constexpr std::size_t size() noexcept { return N; }
 

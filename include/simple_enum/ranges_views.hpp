@@ -30,9 +30,9 @@ public:
 
   constexpr auto operator*() const noexcept -> reference { return current_; }
 
-  constexpr auto operator->() const noexcept -> pointer { return &current_; }
+  constexpr auto operator->() const noexcept [[clang::lifetimebound]] -> pointer { return &current_; }
 
-  constexpr auto operator++() noexcept -> enum_view_iterator &
+  constexpr auto operator++() noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
     current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) + 1);
     return *this;
@@ -45,7 +45,7 @@ public:
     return tmp;
     }
 
-  constexpr auto operator--() noexcept -> enum_view_iterator &
+  constexpr auto operator--() noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
     current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) - 1);
     return *this;
@@ -58,13 +58,13 @@ public:
     return tmp;
     }
 
-  constexpr auto operator+=(difference_type n) noexcept -> enum_view_iterator &
+  constexpr auto operator+=(difference_type n) noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
     current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) + n);
     return *this;
     }
 
-  constexpr auto operator-=(difference_type n) noexcept -> enum_view_iterator &
+  constexpr auto operator-=(difference_type n) noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
     current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) - n);
     return *this;

@@ -2,8 +2,11 @@
 
 ## Overview
 
- - `expected_ec` is a template alias simplifying usage of `std::expected` with `std::error_code` for error handling.
+ - `expected_ec` is a template alias simplifying usage of `cxx23::expected` with `std::error_code` for error handling.
  - `make_unexpected_ec` is a utility function creating an `unexpected` object initialized with a `std::error_code` generated from an enumeration representing error conditions.
+
+`cxx23::expected` is always the class of this library, never `std::expected`: the same behaviour with every compiler and C++
+library. It is `[[nodiscard]]`, so the compiler reports an ignored result; libstdc++ has that only from version 16.
 
 ## Usage
 
@@ -16,7 +19,7 @@ Ensure inclusion .
 
 ```cpp
 template<typename T>
-using expected_ec = std::expected<T, std::error_code>;
+using expected_ec = cxx23::expected<T, std::error_code>;
 ```
 
 - **Usage**: Represents a type that may contain a value of type `T` or an error of type `std::error_code`.
@@ -24,7 +27,7 @@ using expected_ec = std::expected<T, std::error_code>;
 ## `unexpected_ec` Type Alias
 
 ```cpp
-using unexpected_ec = std::unexpected<std::error_code>;
+using unexpected_ec = cxx23::unexpected<std::error_code>;
 ```
 
 - **Usage**: Simplifies the declaration of an `unexpected` type carrying a `std::error_code`.

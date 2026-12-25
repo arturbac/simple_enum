@@ -57,6 +57,33 @@ target_compile_definitions(enum_bitfield_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 add_ut_test(generic_error_category_ut.cc)
 target_compile_definitions(generic_error_category_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
+# These tests include the header: the module does not export all names of cxx23.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE)
+  add_ut_test(expected_conformance_ut.cc)
+  target_compile_definitions(expected_conformance_ut PRIVATE BOOST_UT_DISABLE_MODULE)
+endif()
+
+# An ignored result has to give a warning of the compiler with every C++ library.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
+  separate_arguments(expected_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
+  add_test(
+    NAME expected_ignored
+    COMMAND
+      ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_ignored.cc)
+  set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
+                                                    "expected_ignored\\.cc:[0-9]+[^\n]*nodiscard.*expected_ignored\\.cc:[0-9]+[^\n]*nodiscard")
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_test(
+      NAME expected_dangling
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_dangling.cc)
+    set_tests_properties(expected_dangling PROPERTIES PASS_REGULAR_EXPRESSION
+                                                      "expected_dangling\\.cc:8:[^\n]*temporary.*expected_dangling\\.cc:9:[^\n]*temporary")
+  endif()
+endif()
+
 if((CMAKE_CXX_COMPILER_ID
     STREQUAL
     "GNU"
