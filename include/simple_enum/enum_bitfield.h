@@ -36,12 +36,17 @@ namespace detail
 
   constexpr bool test_bit(auto bits, size_t ix) noexcept { return ((bits >> ix) & 1u) != 0; }
 
+  template<bounded_enum enumeration>
+  struct enum_bitfield_traits_t;
+
   ///@brief A proxy object to get/set a specific bit in the parent bitfield.
-  /// A value outside of the bounds of the enumeration has no bit: writing it does nothing, reading it gives false.
+  /// A value without a name or outside of the bounds of the enumeration has no bit: writing it does nothing, reading it
+  /// gives false. The unused bits are always 0, so two bitfields with the same values are equal.
   template<typename parent_type, bounded_enum enumeration>
   struct bit_proxy_t
     {
-    using storage_t = typename enum_bitfield_t<enumeration>::storage_t;
+    using traits_type = enum_bitfield_traits_t<enumeration>;
+    using storage_t = traits_type::storage_t;
 
     parent_type & parent_;
     enumeration value_;
@@ -50,7 +55,7 @@ namespace detail
       {
       if(auto const index{enum_index(value_)}; index) [[likely]]
         {
-        auto const mask{storage_t(1) << *index};
+        storage_t const mask{storage_t((storage_t{1} << *index) & traits_type::bits_mask)};
 
         if(bit_value)
           parent_.bits_ |= mask;
