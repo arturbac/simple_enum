@@ -12,6 +12,8 @@
 #include <limits>
 #include <ranges>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 // Every value of an enumeration is in its view, also when the value after the last one does not exist.
 namespace view_test
@@ -116,6 +118,29 @@ enum struct byte_254_e : std::uint8_t
   };
 
 consteval auto adl_enum_bounds(byte_254_e) { return simple_enum::adl_info{byte_254_e::v253, byte_254_e::v254}; }
+
+// enumerators before and behind the bounds
+enum struct with_outside_e : std::uint8_t
+  {
+  below = 0,
+  v1 = 2,
+  v2,
+  v3,
+  far = 10
+  };
+
+consteval auto adl_enum_bounds(with_outside_e) { return simple_enum::adl_info{with_outside_e::v1, with_outside_e::v3}; }
+
+enum unfixed_with_outside_e
+  {
+  unfixed_below = 0,
+  unfixed_v1 = 2,
+  unfixed_v2,
+  unfixed_v3,
+  unfixed_far = 10
+  };
+
+consteval auto adl_enum_bounds(unfixed_with_outside_e) { return simple_enum::adl_info{unfixed_v1, unfixed_v3}; }
 
 enum struct unbounded_e : bool
   {
@@ -233,6 +258,49 @@ constexpr auto failure_of_part(std::size_t first, std::size_t size) -> std::opti
   );
   }
 
+/// The values of the view, at most 16: a view without an end does not stop the test.
+template<typename enumeration>
+[[nodiscard]]
+auto values_of(simple_enum::enum_view<enumeration> view) -> std::vector<enumeration>
+  {
+  static constexpr std::size_t limit{16};
+  std::vector<enumeration> values;
+  for(auto it{view.begin()}; it != view.end() and values.size() != limit; ++it)
+    values.emplace_back(*it);
+  return values;
+  }
+
+/// The view from first to last has only the expected values, which are inside of the bounds.
+template<typename enumeration>
+void expect_view(enumeration first, enumeration last, std::vector<enumeration> const & expected)
+  {
+  simple_enum::enum_view<enumeration> const view{first, last};
+  auto const values{values_of(view)};
+  expect(values == expected) << "from" << std::to_underlying(first) << "to" << std::to_underlying(last) << "got"
+                             << values.size() << "values, expected" << expected.size();
+  expect(view.empty() == expected.empty() and std::cmp_equal(view.size(), expected.size()))
+    << "from" << std::to_underlying(first) << "to" << std::to_underlying(last) << "size" << view.size();
+  }
+
+template<typename enumeration>
+void expect_views_inside_of_the_bounds(
+  enumeration below, enumeration v1, enumeration v2, enumeration v3, enumeration far
+)
+  {
+  expect_view(v1, far, {v1, v2, v3});
+  expect_view(v3, far, {v3});
+  expect_view(below, v2, {v1, v2});
+  expect_view(below, far, {v1, v2, v3});
+  expect_view(far, far, {});
+  expect_view(below, below, {});
+  expect_view(v3, v1, {});
+  expect_view(far, below, {});
+  }
+
+static_assert(ranges::size(simple_enum::enum_view{with_outside_e::v1, with_outside_e::far}) == 3);
+static_assert(ranges::size(simple_enum::enum_view{unfixed_v1, unfixed_far}) == 3);
+static_assert(ranges::empty(simple_enum::enum_view{unfixed_far, unfixed_far}));
+
 static_assert(not failure_of_part<bool_values>(0, 1) and not failure_of_part<bool_values>(1, 1));
 static_assert(not failure_of_part<unfixed_values>(1, 2) and not failure_of_part<unfixed_values>(1, 3));
 // all states of 256 values need more steps than a compiler allows: both ends here, all of them in main
@@ -270,6 +338,13 @@ auto main() -> int
     expect(not failure_of_part<byte_values>(0, 255).has_value()) << "0 to 254";
     expect(not failure_of_part<byte_values>(1, 255).has_value()) << "1 to 255";
     expect(not failure_of_part<unfixed_values>(0, 2).has_value()) << "0 to 1";
+  };
+
+  "a view with an end outside of the bounds"_test = []
+  {
+    using enum with_outside_e;
+    expect_views_inside_of_the_bounds(below, v1, v2, v3, far);
+    expect_views_inside_of_the_bounds(unfixed_below, unfixed_v1, unfixed_v2, unfixed_v3, unfixed_far);
   };
 
   "algorithms from the front and from the back"_test = []

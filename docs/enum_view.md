@@ -12,14 +12,15 @@
 
 - **Default Constructor**: Initializes the view to cover the entire range of the enumeration.
   
-- **Range Constructor**: Initializes the view with custom first and last enumeration values provided, both inside of the bounds.
+- **Range Constructor**: Initializes the view with custom first and last enumeration values provided. The view has only
+  the values inside of the [bounds](enum_bounds.md); it is empty when there are none or when last is before first.
 
 ## The Last Value
 
-A view whose first and last value are inside of the bounds includes its last value, also when it is the largest value of
-the underlying type (`enum class e : bool`, bounds 0 to 255 of `uint8_t`) and when the enumeration has no given
-underlying type. The iterator of such an enumeration ([`last_without_successor`](concepts.md)) holds the state "past the
-end" next to the value and is larger by it; the iterator of every other enumeration holds only the value.
+The view includes its last value inside of the bounds, also when it is the largest value of the underlying type
+(`enum class e : bool`, bounds 0 to 255 of `uint8_t`) and when the enumeration has no given underlying type. The iterator of
+such an enumeration ([`last_without_successor`](concepts.md)) holds the state "past the end" next to the value and is
+larger by it; the iterator of every other enumeration holds only the value.
 
 The arithmetic of the iterator and `size()` need a number of values that fits in `std::ptrdiff_t`.
 

@@ -8,6 +8,7 @@
 #include <compare>
 #include <iterator>
 #include <ranges>
+#include <utility>
 #include <type_traits>
 
 namespace simple_enum::inline v0_9::detail
@@ -106,6 +107,8 @@ public:
 namespace simple_enum::inline v0_9
   {
 
+/// The values from first to last that are inside of the bounds of the enumeration; empty when there are none or when
+/// last is before first.
 template<bounded_enum enumeration>
 class enum_view : public std::ranges::view_interface<enum_view<enumeration>>
   {
@@ -113,22 +116,31 @@ public:
   using iterator = detail::enum_view_iterator<enumeration>;
 
 private:
+  using info_type = detail::enum_base_info_t<enumeration>;
+
   enumeration first_;
   enumeration last_;
 
+  [[nodiscard]]
+  static constexpr auto is_less(enumeration left, enumeration right) noexcept -> bool
+    { return std::to_underlying(left) < std::to_underlying(right); }
+
 public:
-  constexpr enum_view() noexcept :
-      first_{detail::enum_base_info_t<enumeration>::first()},
-      last_{detail::enum_base_info_t<enumeration>::last()}
+  constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
+
+  constexpr enum_view(enumeration first, enumeration last) noexcept :
+      first_{is_less(first, info_type::first()) ? info_type::first() : first},
+      last_{is_less(info_type::last(), last) ? info_type::last() : last}
     {
     }
-
-  constexpr enum_view(enumeration first, enumeration last) noexcept : first_(first), last_(last) {}
 
   constexpr auto begin() const noexcept -> iterator { return iterator(first_); }
 
   constexpr auto end() const noexcept -> iterator
     {
+    if(is_less(last_, first_))
+      return begin();
+
     iterator it{last_};
     ++it;
     return it;
