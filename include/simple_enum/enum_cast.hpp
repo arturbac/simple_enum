@@ -52,7 +52,10 @@ namespace detail
   // optimised for small ranges like up to ~256 elements
   template<std::random_access_iterator Iterator, typename ValueType, typename CompareType>
   constexpr auto bound_leaning_lower_bound(
-    Iterator first, Iterator last, ValueType const & v, CompareType less
+    Iterator first [[clang::lifetimebound]],
+    Iterator last [[clang::lifetimebound]],
+    ValueType const & v,
+    CompareType less
   ) noexcept(noexcept(less(*first, v))) -> Iterator
     {
     if(first == last)

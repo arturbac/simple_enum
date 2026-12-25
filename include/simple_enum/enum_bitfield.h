@@ -144,11 +144,11 @@ namespace detail
           }
       }
 
-    constexpr auto operator*() const noexcept -> reference { return *current_; }
+    constexpr auto operator*() const noexcept [[clang::lifetimebound]] -> reference { return *current_; }
 
-    constexpr auto operator->() const noexcept -> pointer { return &*current_; }
+    constexpr auto operator->() const noexcept [[clang::lifetimebound]] -> pointer { return &*current_; }
 
-    constexpr auto operator++() noexcept -> enum_bitfield_iterator_t &
+    constexpr auto operator++() noexcept [[clang::lifetimebound]] -> enum_bitfield_iterator_t &
       {
       if(current_)
         {
@@ -268,19 +268,19 @@ struct enum_bitfield_t
   constexpr auto operator^(enum_bitfield_t const values) const noexcept -> enum_bitfield_t
     { return enum_bitfield_t{storage_t((bits_ ^ values.bits_) & bits_mask)}; }
 
-  constexpr auto operator|=(enum_bitfield_t const values) noexcept -> enum_bitfield_t &
+  constexpr auto operator|=(enum_bitfield_t const values) noexcept [[clang::lifetimebound]] -> enum_bitfield_t &
     {
     bits_ |= values.bits_;
     return *this;
     }
 
-  constexpr auto operator&=(enum_bitfield_t const values) noexcept -> enum_bitfield_t &
+  constexpr auto operator&=(enum_bitfield_t const values) noexcept [[clang::lifetimebound]] -> enum_bitfield_t &
     {
     bits_ &= values.bits_;
     return *this;
     }
 
-  constexpr auto operator^=(enum_bitfield_t const values) noexcept -> enum_bitfield_t &
+  constexpr auto operator^=(enum_bitfield_t const values) noexcept [[clang::lifetimebound]] -> enum_bitfield_t &
     {
     bits_ = (bits_ ^ values.bits_) & bits_mask;
     return *this;

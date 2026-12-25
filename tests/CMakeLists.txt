@@ -73,6 +73,15 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
       -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_ignored.cc)
   set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
                                                     "expected_ignored\\.cc:[0-9]+[^\n]*nodiscard.*expected_ignored\\.cc:[0-9]+[^\n]*nodiscard")
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_test(
+      NAME expected_dangling
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_dangling.cc)
+    set_tests_properties(expected_dangling PROPERTIES PASS_REGULAR_EXPRESSION
+                                                      "expected_dangling\\.cc:8:[^\n]*temporary.*expected_dangling\\.cc:9:[^\n]*temporary")
+  endif()
 endif()
 
 if((CMAKE_CXX_COMPILER_ID

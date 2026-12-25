@@ -31,16 +31,12 @@ jobs:
           - ci-module-clang-libstdc++
           - ci-clang-libc++
           - ci-module-clang-libc++
-          - ci-clang-libstdc++-c++26
-          - ci-clang-libc++-c++26
         include:
           # The C++ library: clang 22 with the one of gcc 15, clang 23 with the one of gcc 16
           - { version: 22, gcc: 15 }
           - { version: 23, gcc: 16 }
           - { compiler: gcc, version: 15, gcc: 15, preset: ci-gcc }
-          - { compiler: gcc, version: 15, gcc: 15, preset: ci-gcc-c++26 }
           - { compiler: gcc, version: 16, gcc: 16, preset: ci-gcc }
-          - { compiler: gcc, version: 16, gcc: 16, preset: ci-gcc-c++26 }
     defaults:
       run:
         shell: bash

@@ -8,16 +8,14 @@
 
 `simple_enum` is actively developed and tested with a focus on compatibility with the following compilers:
 
-- **Clang**: Actively developed on Clang 17 with llvm libc++ nad glibc++, with support extending down to Clang 13.
-- **GCC**: Developed using GCC 13, while ensuring backward compatibility with versions as early as GCC 10.
+- **Clang**: Clang 22 is the minimum; Clang 23 is tested too, both with libc++ and libstdc++.
+- **GCC**: GCC 15 is the minimum; GCC 16 is tested too.
 - **MSVC**: Tested with CI to ensure compatibility with Microsoft Visual Studio's compiler, MSVC.
 
 
 ## C++ Language Standard
 
-`simple_enum` requires a minimum of the **C++20 standard** for its core functionality. This requirement allows for the use of recent language features that facilitate more efficient and readable code.
-
-Furthermore, where possible, `simple_enum` is tested with and adopts features from the **C++23 standard**, staying ahead with the latest enhancements in the C++ language. This adoption ensures that `simple_enum` can provide the most advanced functionality and performance optimizations available.
+`simple_enum` requires the **C++23 standard**. The build needs CMake 3.31.
 
 ## Future Compatibility
 
