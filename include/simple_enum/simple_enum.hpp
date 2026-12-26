@@ -134,7 +134,7 @@ namespace detail
         str += 1;
         continue;
         }
-#if defined(_MSC_VER) || defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
+#if (defined(_MSC_VER) and not defined(__clang__)) or defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
       else if(*str == ' ')  // msvc
         {
         prev_colon = current_colon;
@@ -162,7 +162,7 @@ namespace detail
       prev_colon += 2;
     else if(*prev_colon == '(')
       ++prev_colon;
-#if defined(_MSC_VER) || defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
+#if (defined(_MSC_VER) and not defined(__clang__)) or defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
     else if(*prev_colon == ' ')  // msvc
       ++prev_colon;
 #endif
@@ -227,7 +227,7 @@ namespace detail
     char const * last_colon{end_of_name};
 
     char const * const end_of_text{find_end<se::end_of_enumeration_name>(func)};
-#ifdef _MSC_VER
+#if defined(_MSC_VER) and not defined(__clang__)
     size_t was_undefined{};
     for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':')
@@ -250,7 +250,7 @@ namespace detail
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage end
 #endif
-#ifdef _MSC_VER
+#if defined(_MSC_VER) and not defined(__clang__)
     return size_t(last_colon - func) + 1 - was_undefined;
 #else
     return size_t(last_colon - func) + 1;
