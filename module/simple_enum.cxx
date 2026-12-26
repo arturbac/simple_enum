@@ -32,6 +32,7 @@ namespace concepts
   using simple_enum::concepts::internaly_bounded_enum;
   using simple_enum::concepts::last_without_successor;
   using simple_enum::concepts::strong_enum;
+  using simple_enum::concepts::value_of_enumeration;
   }  // namespace concepts
 
 using simple_enum::adl_info;

@@ -140,7 +140,7 @@ enum weak_e
 consteval auto adl_enum_bounds(weak_e) { return simple_enum::adl_info{weak_v1, weak_v2}; }
 
 // the enumerator right after the last bound
-enum struct with_count_e
+enum struct with_count_e : uint8_t
   {
   v1,
   v2,
@@ -159,6 +159,22 @@ enum struct negative_with_count_e : int8_t
 consteval auto adl_enum_bounds(negative_with_count_e)
   { return simple_enum::adl_info{negative_with_count_e::v1, negative_with_count_e::v2}; }
 
+enum struct info_with_count_e : uint8_t
+  {
+  v1,
+  v2,
+  count
+  };
+
+enum struct internally_with_count_e : uint8_t
+  {
+  v1,
+  v2,
+  count,
+  first = v1,
+  last = v2
+  };
+
 // the order of the enumerators does not matter
 enum struct wrong_last_e : uint8_t
   {
@@ -169,7 +185,7 @@ enum struct wrong_last_e : uint8_t
 
 consteval auto adl_enum_bounds(wrong_last_e) { return simple_enum::adl_info{wrong_last_e::v0, wrong_last_e::v1}; }
 
-enum struct with_gap_e
+enum struct with_gap_e : uint8_t
   {
   v1,
   v2,
@@ -255,6 +271,13 @@ struct simple_enum::info<concepts_test::info_bounded_e>
   {
   static constexpr auto first{concepts_test::info_bounded_e::v1};
   static constexpr auto last{concepts_test::info_bounded_e::v2};
+  };
+
+template<>
+struct simple_enum::info<concepts_test::info_with_count_e>
+  {
+  static constexpr auto first{concepts_test::info_with_count_e::v1};
+  static constexpr auto last{concepts_test::info_with_count_e::v2};
   };
 
 template<>
@@ -352,8 +375,24 @@ static_assert(not concepts::bounded_enum<only_last_e>);
 static_assert(not concepts::bounded_enum<int>);
 static_assert(not concepts::bounded_enum<not_enum_t>);
 
+static_assert(concepts::value_of_enumeration<adl_bounded_e, 1>);
+static_assert(concepts::value_of_enumeration<adl_bounded_e, 255>);
+static_assert(concepts::value_of_enumeration<adl_bounded_e const, 1>);
+static_assert(concepts::value_of_enumeration<unfixed_part_e, 3>);
+static_assert(concepts::value_of_enumeration<unfixed_whole_e, 1>);
+#ifdef __clang__
+// gcc takes the cast from outside of the range as a constant expression
+static_assert(not concepts::value_of_enumeration<unfixed_part_e, 4>);
+static_assert(not concepts::value_of_enumeration<unfixed_part_e, -1>);
+static_assert(not concepts::value_of_enumeration<unfixed_whole_e, 2>);
+#endif
+static_assert(not concepts::value_of_enumeration<int, 1>);
+static_assert(not concepts::value_of_enumeration<not_enum_t, 1>);
+
 static_assert(concepts::enumerator_after_last<with_count_e>);
 static_assert(concepts::enumerator_after_last<with_count_e const>);
+static_assert(concepts::enumerator_after_last<info_with_count_e>);
+static_assert(concepts::enumerator_after_last<internally_with_count_e>);
 static_assert(concepts::enumerator_after_last<negative_with_count_e>);
 static_assert(concepts::enumerator_after_last<wrong_last_e>);
 static_assert(concepts::enumerator_after_last<bool_with_next_e>);

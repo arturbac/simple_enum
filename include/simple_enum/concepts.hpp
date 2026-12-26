@@ -89,6 +89,12 @@ namespace concepts
   template<typename enumeration>
   concept fixed_underlying_type = enum_concept<enumeration> and requires { enumeration{0}; };
 
+  /// The number is a value of the enumeration, also without an enumerator. Without a given underlying type the range of
+  /// the values follows from the enumerators, and a cast from outside of it is not a constant expression; gcc accepts it.
+  template<typename enumeration, auto number>
+  concept value_of_enumeration = enum_concept<enumeration>
+    and requires { typename std::integral_constant<enumeration, static_cast<enumeration>(number)>; };
+
   /// The value after the last declared one may not exist: the last one is the largest value of the underlying type, or
   /// the type is not given and the range of the enumeration is not known.
   template<typename enumeration>

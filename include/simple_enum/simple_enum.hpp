@@ -290,12 +290,6 @@ namespace detail
 #endif
     }
 
-  /// False when the value is outside of the range of an enumeration without a given underlying type: then the cast is
-  /// not a constant expression.
-  template<typename enumeration, auto value>
-  concept value_of_enumeration
-    = requires { typename std::integral_constant<enumeration, static_cast<enumeration>(value)>; };
-
   template<bounded_enum enumeration>
   consteval auto named_after_last() noexcept -> bool
     {
@@ -304,7 +298,7 @@ namespace detail
     if constexpr(last != std::numeric_limits<underlying_type>::max())
       {
       constexpr auto next{underlying_type(last + 1)};
-      if constexpr(value_of_enumeration<enumeration, next>)
+      if constexpr(concepts::value_of_enumeration<enumeration, next>)
         return is_named<static_cast<enumeration>(next)>();
       }
     return false;

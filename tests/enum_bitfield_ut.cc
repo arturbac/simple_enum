@@ -39,7 +39,7 @@ enum struct large_enum_t {
 };
 
 // before_first and far are enumerators outside of the bounds, they have no bit
-enum struct with_outside_e { before_first, v0, v1, v2, far = 8 };
+enum struct with_outside_e : uint8_t { before_first, v0, v1, v2, far = 8 };
 consteval auto adl_enum_bounds(with_outside_e) { return simple_enum::adl_info{with_outside_e::v0, with_outside_e::v2}; }
 
 static_assert( enum_mask_v<with_outside_e> == 0b111);

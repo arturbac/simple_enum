@@ -1,7 +1,7 @@
 // The number of values as the last enumerator is not a value of the enumeration.
 #include <simple_enum/simple_enum.hpp>
 
-enum struct state_e
+enum struct state_e : unsigned char
   {
   idle,
   busy,
