@@ -5,7 +5,6 @@
 
 #include <simple_enum/concepts.hpp>
 #include <concepts>
-#include <string_view>
 #include <type_traits>
 
 #define SIMPLE_ENUM_NAME_VERSION "1.0.0"
@@ -42,17 +41,9 @@ struct info
   {
   };
 
-/**
- * @brief The result of adl_enum_bounds: the bounds of the enumeration and, for an enumeration of error codes, the name
- * of its error category.
- *
- * An empty category_name means that the name comes from the name of the type. The text is only read at compile time and
- * does not need a terminating zero.
- */
 template<typename enumeration>
 struct adl_info
   {
-  std::string_view category_name;
   enumeration first;
   enumeration last;
   bool error_code_enum = false;
@@ -61,10 +52,7 @@ struct adl_info
 
   constexpr adl_info(enumeration f, enumeration l) noexcept : first{f}, last{l}, error_code_enum{false} {}
 
-  constexpr adl_info(
-    enumeration f, enumeration l, bool is_error_code_enum, std::string_view name [[clang::lifetimebound]] = {}
-  ) noexcept :
-      category_name{name},
+  constexpr adl_info(enumeration f, enumeration l, bool is_error_code_enum) noexcept :
       first{f},
       last{l},
       error_code_enum{is_error_code_enum}

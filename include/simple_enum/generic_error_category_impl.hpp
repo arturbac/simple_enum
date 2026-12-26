@@ -13,14 +13,15 @@ namespace simple_enum::inline v1_0
 /**
  * The name of an error category comes from the first of these sources:
  * - category_name in a specialization of std::is_error_code_enum,
- * - the fourth argument of adl_info in adl_enum_bounds, when it is not empty,
+ * - the function adl_error_category_name found by argument-dependent lookup, when its name is not empty,
  * - the name of the enumeration in Camel Space Case.
  *
  * @code
  * enum class my_error { error1 = 1, error2 };
  *
- * consteval auto adl_enum_bounds(my_error)
- *   { return simple_enum::adl_info{my_error::error1, my_error::error2, true, "my.category"}; }
+ * consteval auto adl_enum_bounds(my_error) { return simple_enum::adl_info{my_error::error1, my_error::error2, true}; }
+ *
+ * consteval auto adl_error_category_name(my_error) -> std::string_view { return "my.category"; }
  * @endcode
  */
 
@@ -49,9 +50,9 @@ namespace detail
       constexpr std::string_view name{std::is_error_code_enum<ErrorEnum>::category_name};
       return as_basic_fixed_string<char, name.size()>(name.data());
       }
-    else if constexpr(concepts::adl_info_category_named<ErrorEnum>)
+    else if constexpr(concepts::adl_error_category_named<ErrorEnum>)
       {
-      constexpr std::string_view name{adl_enum_bounds(ErrorEnum{}).category_name};
+      constexpr std::string_view name{adl_error_category_name(ErrorEnum{})};
       return as_basic_fixed_string<char, name.size()>(name.data());
       }
     else

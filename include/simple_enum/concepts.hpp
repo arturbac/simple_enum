@@ -5,6 +5,7 @@
 
 #include <concepts>
 #include <limits>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -103,10 +104,13 @@ namespace concepts
          or std::to_underlying(detail::get_meta_info<enumeration>().last)
               == std::numeric_limits<std::underlying_type_t<enumeration>>::max());
 
-  /// The function adl_enum_bounds gives a name of the error category.
+  /// The function adl_error_category_name, found by argument-dependent lookup, gives a name of the error category that is
+  /// not empty. The function only names the category: an enumeration of error codes is marked as before.
   template<typename enumeration>
-  concept adl_info_category_named = has_valid_adl_enum_bounds<enumeration>
-    and requires { requires not adl_enum_bounds(enumeration{}).category_name.empty(); };
+  concept adl_error_category_named = enum_concept<enumeration> and requires(enumeration e) {
+    { adl_error_category_name(e) } -> std::same_as<std::string_view>;
+    requires not adl_error_category_name(enumeration{}).empty();
+  };
   // clang-format on
   }  // namespace concepts
 
