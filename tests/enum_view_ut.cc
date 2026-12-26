@@ -335,6 +335,12 @@ static_assert(begin_is_end(byte_e::v255, byte_e::v0));
 static_assert(begin_is_end(signed_byte_e::largest, signed_byte_e::lowest));
 // end() compares: without an underlying type and with one value inside of the bounds
 static_assert(begin_is_end(unfixed_single_2, unfixed_single_2));
+// the only view that starts after the last bound: it + 0 and it - 0 stay where they are
+inline constexpr simple_enum::enum_view after_single_view{static_cast<unfixed_single_e>(1), unfixed_single_2};
+static_assert(ranges::empty(after_single_view) and ranges::size(after_single_view) == 0);
+static_assert(after_single_view.begin() + 0 == after_single_view.begin());
+static_assert(after_single_view.begin() - 0 == after_single_view.begin());
+static_assert(after_single_view.end() - after_single_view.begin() == 0);
 static_assert(ranges::equal(simple_enum::enum_view<unfixed_single_e>{}, std::array{unfixed_single_0}));
 
 // An empty view from the value right after the last bound: that value has no name, so only a cast makes it.

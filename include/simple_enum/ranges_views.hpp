@@ -135,7 +135,8 @@ private:
 public:
   constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
 
-  /// An empty view is stored as last_ = first_ - 1, so end() is begin() without a comparison.
+  /// An empty view is stored as last_ = first_ - 1, so end() is begin() without a comparison; only for end_compares
+  /// last_ stays and end() compares.
   constexpr enum_view(enumeration first, enumeration last) noexcept :
       first_{is_less(first, info_type::first()) ? info_type::first() : first},
       last_{is_less(info_type::last(), last) ? info_type::last() : last}
