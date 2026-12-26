@@ -56,7 +56,7 @@ consteval auto adl_error_category_name(function_error) -> std::string_view { ret
   category sees it. Argument-dependent lookup does not find a function in another namespace.
 - It returns `std::string_view` and is known at compile time (`consteval` or `constexpr`). Another type of the result, for
   example `char const *` of `consteval auto … { return "my.category"; }`, or a function not known at compile time stops the
-  compilation with an error.
+  compilation with an error, also when a specialization of `std::is_error_code_enum` gives the name.
 - The function only names the category; the enumeration is declared as one of error codes as before, with
   `adl_info{…, true}` or `adl_decl_error_code`.
 

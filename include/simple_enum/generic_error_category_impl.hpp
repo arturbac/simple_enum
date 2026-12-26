@@ -34,6 +34,13 @@ namespace detail
         { adl_error_category_name(e) } -> std::same_as<std::string_view>;
       };
 
+  /// adl_error_category_name returns std::string_view, but the name is not known at compile time. The name as a
+  /// template argument makes the check false instead of an error, also when a specialization gives the name.
+  template<typename enumeration>
+  concept adl_error_category_not_constant = requires(enumeration e) {
+    { adl_error_category_name(e) } -> std::same_as<std::string_view>;
+  } and not requires { typename std::bool_constant<adl_error_category_name(enumeration{}).empty()>; };
+
   // Define the concept error_category_name_specialized
   template<typename ErrorEnum>
   concept error_category_name_specialized = requires {
@@ -55,6 +62,11 @@ namespace detail
     static_assert(
       not adl_error_category_misdeclared<ErrorEnum>,
       "adl_error_category_name has to return std::string_view, for example "
+      "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
+    );
+    static_assert(
+      not adl_error_category_not_constant<ErrorEnum>,
+      "adl_error_category_name has to be known at compile time, for example "
       "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
     );
     if constexpr(error_category_name_specialized<ErrorEnum>)

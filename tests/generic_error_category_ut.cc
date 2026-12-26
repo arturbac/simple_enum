@@ -303,6 +303,23 @@ consteval auto adl_enum_bounds(named_as_pointer)
 
 consteval auto adl_error_category_name(named_as_pointer) -> char const * { return "pointer"; }
 
+// a name known only at run time: its category does not compile, so only the concept is checked
+enum struct named_at_run_time : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_at_run_time)
+  {
+  using enum named_at_run_time;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+inline std::string_view run_time_name{"run time"};
+
+inline auto adl_error_category_name(named_at_run_time) -> std::string_view { return run_time_name; }
+
 // marked as an enumeration of error codes by adl_decl_error_code
 enum struct declared_by_function : uint8_t
   {
@@ -410,6 +427,11 @@ static_assert(not simple_enum::concepts::adl_error_category_named<named_as_point
 static_assert(simple_enum::detail::adl_error_category_misdeclared<named_as_pointer>);
 static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_by_adl>);
 static_assert(not simple_enum::detail::adl_error_category_misdeclared<test_error_modern>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_at_run_time>);
+static_assert(simple_enum::detail::adl_error_category_not_constant<named_at_run_time>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<named_as_pointer>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<test_error_modern>);
 #endif
 static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl const>);
 static_assert(simple_enum::concepts::adl_error_category_named<declared_by_function>);
