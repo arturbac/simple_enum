@@ -137,7 +137,7 @@ if(SIMPLE_ENUM_EXPORT_CMAKE_TARGETS)
     EXPORT simple_enum_targets
     FILE simple_enumTargets.cmake
     NAMESPACE simple_enum::
-    DESTINATION lib/cmake/simple_enum)
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/simple_enum)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL AND SIMPLE_ENUM_ENABLE_TESTS)
