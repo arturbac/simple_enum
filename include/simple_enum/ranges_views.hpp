@@ -113,13 +113,15 @@ template<bounded_enum enumeration>
 class enum_view : public std::ranges::view_interface<enum_view<enumeration>>
   {
 public:
-  using iterator = detail::enum_view_iterator<enumeration>;
+  // the values are stored and changed, so without const
+  using value_type = std::remove_const_t<enumeration>;
+  using iterator = detail::enum_view_iterator<value_type>;
 
 private:
-  using info_type = detail::enum_base_info_t<enumeration>;
+  using info_type = detail::enum_base_info_t<value_type>;
 
-  enumeration first_;
-  enumeration last_;
+  value_type first_;
+  value_type last_;
 
   [[nodiscard]]
   static constexpr auto is_less(enumeration left, enumeration right) noexcept -> bool

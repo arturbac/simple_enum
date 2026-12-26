@@ -87,7 +87,7 @@ struct emum_index_to_enumeration_t
   {
   [[nodiscard]]
   static_call_operator constexpr auto operator()(std::size_t index) static_call_operator_const noexcept
-    -> cxx23::expected<enum_type, enum_index_error>
+    -> cxx23::expected<std::remove_const_t<enum_type>, enum_index_error>
     {
     using enum_meta_info = detail::enum_meta_info_t<enum_type>;
     // check before narrowing to underlying type, which would wrap large index into range

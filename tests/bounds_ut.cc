@@ -9,8 +9,11 @@
 #include <simple_enum/ranges_views.hpp>
 #endif
 #include "simple_enum_tests.hpp"
+#include <algorithm>
+#include <array>
 #include <concepts>
 #include <cstdint>
+#include <ranges>
 
 // Everything that uses the bounds accepts an enumeration with bounds and rejects one without them.
 namespace bounds_test
@@ -106,10 +109,35 @@ concept has_anything
     or has_enum_enumerations<type> or has_enum_names<type> or has_enum_view<type> or has_enum_bitfield<type>;
 
 static_assert(has_everything<bounded_e>);
+static_assert(has_everything<bounded_e const>);
 static_assert(not has_anything<unbounded_e>);
 static_assert(not has_anything<only_first_e>);
 static_assert(not has_anything<only_last_e>);
 static_assert(not has_anything<int>);
+
+// const does not change the values, the names and the bits; the view has the same iterator
+static_assert(std::ranges::view<simple_enum::enum_view<bounded_e const>>);
+static_assert(std::ranges::random_access_range<simple_enum::enum_view<bounded_e const>>);
+static_assert(
+  std::ranges::equal(simple_enum::enum_enumerations<bounded_e const>(), std::array{bounded_e::v1, bounded_e::v2})
+);
+static_assert(std::ranges::equal(simple_enum::enum_names<bounded_e const>(), std::array{"v1"sv, "v2"sv}));
+static_assert(simple_enum::enum_cast<bounded_e const>("v2").value() == bounded_e::v2);
+static_assert(simple_enum::emum_index_to_enumeration<bounded_e const>(1).value() == bounded_e::v2);
+static_assert(simple_enum::enum_value_at_index<bounded_e const>(1) == bounded_e::v2);
+static_assert(simple_enum::enum_name_at_index<bounded_e const>(1) == "v2");
+static_assert(simple_enum::is_valid_enumeration_index_v<bounded_e const>(1));
+static_assert(simple_enum::enum_size_v<bounded_e const> == 2);
+
+consteval auto bitfield_of_const() -> bool
+  {
+  simple_enum::enum_bitfield_t<bounded_e const> bits{bounded_e::v2};
+  bits.set_values(bounded_e::v1, bounded_e::v2);
+  bits[bounded_e::v1] = false;
+  return bits[bounded_e::v2] and not bits.at(bounded_e::v1) and std::ranges::equal(bits, std::array{bounded_e::v2});
+  }
+
+static_assert(bitfield_of_const());
 
 // the name of the enumeration itself needs no bounds
 static_assert(simple_enum::enumeration_name_v<unbounded_e> == "unbounded_e");

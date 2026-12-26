@@ -132,7 +132,7 @@ struct enum_cast_t
   {
   [[nodiscard]]
   static_call_operator constexpr auto operator()(std::string_view value) static_call_operator_const noexcept
-    -> cxx23::expected<enum_type, enum_cast_error>
+    -> cxx23::expected<std::remove_const_t<enum_type>, enum_cast_error>
     {
     using enum_meta_info = detail::enum_meta_info_t<enum_type>;
     using underlying_type = std::underlying_type_t<enum_type>;

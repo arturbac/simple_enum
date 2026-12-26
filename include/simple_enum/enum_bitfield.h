@@ -192,10 +192,12 @@ enum struct enum_bitfield_full_e
 template<bounded_enum enumeration>
 struct enum_bitfield_t
   {
-  using traits_type = detail::enum_bitfield_traits_t<enumeration>;
+  // the values are compared and stored in the iterator, so without const
+  using value_type = std::remove_const_t<enumeration>;
+  using traits_type = detail::enum_bitfield_traits_t<value_type>;
   using storage_t = traits_type::storage_t;
   static constexpr storage_t bits_mask{traits_type::bits_mask};
-  using iterator = detail::enum_bitfield_iterator_t<enumeration>;
+  using iterator = detail::enum_bitfield_iterator_t<value_type>;
 
   static consteval auto full_mask() -> enum_bitfield_t { return enum_bitfield_t{bits_mask}; }
 
@@ -217,7 +219,7 @@ struct enum_bitfield_t
   explicit constexpr enum_bitfield_t(enum_bitfield_full_e) noexcept : bits_{bits_mask} {}
 
   template<typename... Args>
-    requires(std::same_as<std::remove_cvref_t<Args>, enumeration> && ...)
+    requires(std::same_as<std::remove_cvref_t<Args>, value_type> && ...)
   constexpr explicit enum_bitfield_t(Args &&... args) noexcept
     { set_values(std::forward<Args>(args)...); }
 
@@ -248,7 +250,7 @@ struct enum_bitfield_t
     { return detail::bit_proxy_t{self, value}; }
 
   template<typename... Args>
-    requires(std::same_as<std::remove_cvref_t<Args>, enumeration> && ...)
+    requires(std::same_as<std::remove_cvref_t<Args>, value_type> && ...)
   constexpr void set_values(enumeration const & arg, Args &&... args) noexcept
     {
     detail::bit_proxy_t{*this, arg} = true;
