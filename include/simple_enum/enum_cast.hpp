@@ -101,17 +101,13 @@ namespace detail
     auto comp = [&](std::size_t idx, std::string_view val) noexcept -> bool
     { return enum_meta_info::meta_data[idx].as_view() < val; };
 
-    auto it = bound_leaning_lower_bound(
-      sorted_indices_type::indices.begin(), sorted_indices_type::indices.end(), target, comp
-    );
-
+    auto const last{sorted_indices_type::indices.end()};
+    auto it{bound_leaning_lower_bound(sorted_indices_type::indices.begin(), last, target, comp)};
     if(
-      it != sorted_indices_type::indices.end() && enum_meta_info::meta_data[*it].is_valid
-      && enum_meta_info::meta_data[*it].as_view() == target
+      it != last and (not enum_meta_info::meta_data[*it].is_valid or enum_meta_info::meta_data[*it].as_view() != target)
     )
-      return it;
-    else
-      return sorted_indices_type::indices.end();
+      it = last;
+    return it;
     }
 
   }  // namespace detail
