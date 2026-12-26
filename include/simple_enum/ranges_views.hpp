@@ -127,9 +127,11 @@ private:
   static constexpr auto is_less(enumeration left, enumeration right) noexcept -> bool
     { return std::to_underlying(left) < std::to_underlying(right); }
 
-  // without an underlying type the value before the only one may be outside of the range of the enumeration
+  // without an underlying type the value before the only one may be outside of the range of the enumeration; 0 is
+  // inside of the range of every such enumeration, so the value before one that is greater than 0 is inside too
   static constexpr bool end_compares{
     not concepts::fixed_underlying_type<value_type> and info_type::first() == info_type::last()
+    and std::to_underlying(info_type::first()) <= 0
   };
 
 public:

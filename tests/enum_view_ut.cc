@@ -151,6 +151,16 @@ enum unfixed_single_e
 
 consteval auto adl_enum_bounds(unfixed_single_e) { return simple_enum::adl_info{unfixed_single_0, unfixed_single_0}; }
 
+// the values are only 0 to 3, and the value before the only one inside of the bounds exists: end() does not compare
+enum unfixed_single_above_e
+  {
+  unfixed_above_0,
+  unfixed_above_2 = 2
+  };
+
+consteval auto adl_enum_bounds(unfixed_single_above_e)
+  { return simple_enum::adl_info{unfixed_above_2, unfixed_above_2}; }
+
 enum struct unbounded_e : bool
   {
   no,
@@ -341,6 +351,10 @@ static_assert(ranges::empty(after_single_view) and ranges::size(after_single_vie
 static_assert(after_single_view.begin() + 0 == after_single_view.begin());
 static_assert(after_single_view.begin() - 0 == after_single_view.begin());
 static_assert(after_single_view.end() - after_single_view.begin() == 0);
+// one value greater than 0: the empty view is stored as last_ = first_ - 1, which clang checks against the range
+static_assert(begin_is_end(unfixed_above_0, unfixed_above_0));
+static_assert(begin_is_end(static_cast<unfixed_single_above_e>(3), unfixed_above_2));
+static_assert(ranges::equal(simple_enum::enum_view<unfixed_single_above_e>{}, std::array{unfixed_above_2}));
 static_assert(ranges::equal(simple_enum::enum_view<unfixed_single_e>{}, std::array{unfixed_single_0}));
 
 // An empty view from the value right after the last bound: that value has no name, so only a cast makes it.
