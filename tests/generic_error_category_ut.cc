@@ -406,9 +406,11 @@ static_assert(simple_enum::concepts::adl_error_category_named<named_twice>);
 static_assert(simple_enum::concepts::adl_error_category_named<named_not_error>);
 static_assert(not simple_enum::concepts::adl_error_category_named<empty_name>);
 static_assert(not simple_enum::concepts::adl_error_category_named<named_as_pointer>);
+#ifndef SIMPLE_ENUM_CXX_MODULE
 static_assert(simple_enum::detail::adl_error_category_misdeclared<named_as_pointer>);
 static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_by_adl>);
 static_assert(not simple_enum::detail::adl_error_category_misdeclared<test_error_modern>);
+#endif
 static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl const>);
 static_assert(simple_enum::concepts::adl_error_category_named<declared_by_function>);
 static_assert(simple_enum::concepts::adl_error_category_named<specialized_without_name>);
