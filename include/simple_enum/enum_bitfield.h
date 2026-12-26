@@ -7,7 +7,7 @@
 #include <optional>
 #include "detail/static_call_operator_prolog.h"
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 template<bounded_enum enumeration>
 struct enum_bitfield_t;
@@ -303,7 +303,7 @@ enum_bitfield_t(enumeration const & arg) -> enum_bitfield_t<enumeration>;
 template<bounded_enum enumeration, typename... Args>
 enum_bitfield_t(enumeration const & arg, Args &&... args) -> enum_bitfield_t<enumeration>;
 
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0
 
 #include "detail/static_call_operator_epilog.h"
 

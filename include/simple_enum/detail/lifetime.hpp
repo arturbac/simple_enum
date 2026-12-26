@@ -3,7 +3,7 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 
-namespace simple_enum::inline v0_9::detail
+namespace simple_enum::inline v1_0::detail
   {
 ///\brief returns \p value and ties its lifetime to \p owner
 /// For a value that the lifetime analysis of clang can not follow, as a view built from a pointer and a size. It is the
@@ -25,4 +25,4 @@ constexpr auto
 #ifdef __clang__
 #pragma clang diagnostic pop
 #endif
-  }  // namespace simple_enum::inline v0_9::detail
+  }  // namespace simple_enum::inline v1_0::detail

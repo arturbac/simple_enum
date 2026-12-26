@@ -8,7 +8,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 // defined in core.hpp
 template<typename enumeration>
@@ -119,4 +119,4 @@ namespace detail
   using concepts::has_valid_adl_enum_bounds;
   using concepts::internaly_bounded_enum;
   }  // namespace detail
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0
