@@ -1,6 +1,6 @@
 // The class against the C++23 standard: the same cases pass with std::expected.
 #include <simple_enum/expected.h>
-#include <boost/ut.hpp>
+#include "simple_enum_tests.hpp"
 #include <any>
 #include <concepts>
 #include <functional>
