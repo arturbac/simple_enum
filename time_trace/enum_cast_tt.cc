@@ -12,6 +12,14 @@ using magic_enum::enum_name;
 #endif
 #include "enum_definitions.h"
 
+#ifdef USE_SIMPLE_ENUM
+consteval auto adl_enum_bounds(lorem_ipsum_long)
+  {
+  using enum lorem_ipsum_long;
+  return simple_enum::adl_info{eu, asteroides};
+  }
+#endif
+
 int main()
   {
   (void)enum_cast<lorem_ipsum_long>("exercitation");
