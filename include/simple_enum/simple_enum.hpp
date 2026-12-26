@@ -5,6 +5,7 @@
 #include <simple_enum/core.hpp>
 
 #include <utility>
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
 #if defined(__cpp_lib_source_location)
@@ -87,6 +88,47 @@ namespace detail
     meta_name enumeration_name;
     };
 
+  /// The length of a text ended with 0, counted without a builtin of the compiler.
+  [[nodiscard]]
+  constexpr auto text_length_constexpr(char const * text) noexcept -> std::size_t
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    std::size_t length{};
+    while(text[length] != '\0')
+      ++length;
+    return length;
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
+  /// The length of a text ended with 0: the builtin, which is fast at compile time, where it is known to exist, and
+  /// text_length_constexpr otherwise. cl does not define __has_builtin; cl with _MSC_VER 1952 was checked to have
+  /// __builtin_strlen in a constant expression.
+  [[nodiscard]]
+  constexpr auto text_length(char const * text) noexcept -> std::size_t
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_strlen)
+    return __builtin_strlen(text);
+#else
+    return text_length_constexpr(text);
+#endif
+#elif defined(_MSC_VER) and _MSC_VER >= 1952
+    return __builtin_strlen(text);
+#else
+    return text_length_constexpr(text);
+#endif
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
   /// The last end_of_enum of the text; an earlier one belongs to an argument of a template, for example
   /// owner_t<int[3]>.
   template<char end_of_enum>
@@ -96,8 +138,8 @@ namespace detail
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage begin
 #endif
-    // the builtin is evaluated at once, std::string_view goes through the text at compile time
-    text += __builtin_strlen(text);
+    // text_length uses the builtin where it exists, std::string_view goes through the text at compile time
+    text += text_length(text);
     while(*text != end_of_enum)
       --text;
     return text;
@@ -204,7 +246,7 @@ namespace detail
       return true;
 
     // the last character is end_of_enumeration_name
-    char const * last{text + __builtin_strlen(text) - 2};
+    char const * last{text + text_length(text) - 2};
     while(*last >= '0' and *last <= '9')
       --last;
     return *last != ')' and *last != '-';

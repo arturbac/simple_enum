@@ -60,6 +60,18 @@ consteval auto adl_enum_bounds(enum_bounded) { return simple_enum::adl_info{enum
 static_assert(simple_enum::detail::enum_meta_info_t<enum_bounded>::first() == enum_bounded::v1);
 static_assert(simple_enum::detail::enum_meta_info_t<enum_bounded>::last() == enum_bounded::v3);
 
+// text_length takes the builtin where it is known to exist; both variants give the same length
+static_assert(simple_enum::detail::text_length_constexpr("") == 0);
+static_assert(simple_enum::detail::text_length_constexpr("a") == 1);
+static_assert(simple_enum::detail::text_length("") == 0);
+static_assert(simple_enum::detail::text_length("a") == 1);
+static_assert(
+  simple_enum::detail::text_length(se::f<enum_bounded::v2>())
+  == simple_enum::detail::text_length_constexpr(se::f<enum_bounded::v2>())
+);
+static_assert(
+  simple_enum::detail::text_length(se::f<enum_bounded::v2>()) == std::string_view{se::f<enum_bounded::v2>()}.size()
+);
 #endif
 
 static_assert(simple_enum::limits::min<enum_bounded>() == enum_bounded::v1);
