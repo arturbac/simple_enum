@@ -7,9 +7,9 @@
 #include <optional>
 #include "detail/static_call_operator_prolog.h"
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 struct enum_bitfield_t;
 
 namespace detail
@@ -31,29 +31,37 @@ namespace detail
       return uint64_t{};
     }
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   using select_storage_for_enum_t = decltype(select_storage_type<enum_size_v<enumeration>>());
 
   constexpr bool test_bit(auto bits, size_t ix) noexcept { return ((bits >> ix) & 1u) != 0; }
 
+  template<bounded_enum enumeration>
+  struct enum_bitfield_traits_t;
+
   ///@brief A proxy object to get/set a specific bit in the parent bitfield.
-  template<typename parent_type, enum_concept enumeration>
+  /// A value without a name or outside of the bounds of the enumeration has no bit: writing it does nothing, reading it
+  /// gives false. The unused bits are always 0, so two bitfields with the same values are equal.
+  template<typename parent_type, bounded_enum enumeration>
   struct bit_proxy_t
     {
-    using storage_t = typename enum_bitfield_t<enumeration>::storage_t;
+    using traits_type = enum_bitfield_traits_t<enumeration>;
+    using storage_t = traits_type::storage_t;
 
     parent_type & parent_;
     enumeration value_;
 
     constexpr auto operator=(std::same_as<bool> auto const bit_value) noexcept -> bit_proxy_t &
       {
-      auto const offset = *enum_index(value_);
-      auto const mask = storage_t(1) << offset;
+      if(auto const index{enum_index(value_)}; index) [[likely]]
+        {
+        storage_t const mask{storage_t((storage_t{1} << *index) & traits_type::bits_mask)};
 
-      if(bit_value)
-        parent_.bits_ |= mask;
-      else
-        parent_.bits_ &= ~mask;
+        if(bit_value)
+          parent_.bits_ |= mask;
+        else
+          parent_.bits_ &= ~mask;
+        }
 
       return *this;
       }
@@ -61,8 +69,8 @@ namespace detail
     [[nodiscard]]
     constexpr operator bool() const noexcept
       {
-      return test_bit(parent_.bits_, *enum_index(value_));
-      // return ((parent_.bits_ >> *enum_index(value_)) & 1u) != 0;
+      auto const index{enum_index(value_)};
+      return index and test_bit(parent_.bits_, *index);
       }
     };
 
@@ -82,7 +90,7 @@ namespace detail
   template<std::unsigned_integral T, std::size_t N>
   inline constexpr T bitmask_v = bitmask_t<T, N>::value;
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   struct enum_mask_impl_t
     {
     using mask_type = select_storage_for_enum_t<enumeration>;
@@ -103,10 +111,10 @@ namespace detail
     static constexpr mask_type value{op<size>(0)};
     };
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   inline constexpr auto enum_mask_v = enum_mask_impl_t<enumeration>::value;
 
-  template<enum_concept enum_type_t>
+  template<bounded_enum enum_type_t>
   struct enum_bitfield_traits_t
     {
     using storage_t = detail::select_storage_for_enum_t<enum_type_t>;
@@ -114,7 +122,7 @@ namespace detail
     static constexpr storage_t bits_mask{detail::enum_mask_v<enum_type_t>};
     };
 
-  template<enum_concept enumeration>
+  template<bounded_enum enumeration>
   struct enum_bitfield_iterator_t
     {
     using traits_type = detail::enum_bitfield_traits_t<enumeration>;
@@ -181,13 +189,15 @@ enum struct enum_bitfield_full_e
   };
 
 /// @brief A template struct providing a bitfield with enum indexing.
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 struct enum_bitfield_t
   {
-  using traits_type = detail::enum_bitfield_traits_t<enumeration>;
+  // the values are compared and stored in the iterator, so without const
+  using value_type = std::remove_const_t<enumeration>;
+  using traits_type = detail::enum_bitfield_traits_t<value_type>;
   using storage_t = traits_type::storage_t;
   static constexpr storage_t bits_mask{traits_type::bits_mask};
-  using iterator = detail::enum_bitfield_iterator_t<enumeration>;
+  using iterator = detail::enum_bitfield_iterator_t<value_type>;
 
   static consteval auto full_mask() -> enum_bitfield_t { return enum_bitfield_t{bits_mask}; }
 
@@ -209,7 +219,7 @@ struct enum_bitfield_t
   explicit constexpr enum_bitfield_t(enum_bitfield_full_e) noexcept : bits_{bits_mask} {}
 
   template<typename... Args>
-    requires(std::same_as<std::remove_cvref_t<Args>, enumeration> && ...)
+    requires(std::same_as<std::remove_cvref_t<Args>, value_type> && ...)
   constexpr explicit enum_bitfield_t(Args &&... args) noexcept
     { set_values(std::forward<Args>(args)...); }
 
@@ -240,7 +250,7 @@ struct enum_bitfield_t
     { return detail::bit_proxy_t{self, value}; }
 
   template<typename... Args>
-    requires(std::same_as<std::remove_cvref_t<Args>, enumeration> && ...)
+    requires(std::same_as<std::remove_cvref_t<Args>, value_type> && ...)
   constexpr void set_values(enumeration const & arg, Args &&... args) noexcept
     {
     detail::bit_proxy_t{*this, arg} = true;
@@ -287,13 +297,13 @@ struct enum_bitfield_t
     }
   };
 
-template<enum_concept enumeration>
+template<bounded_enum enumeration>
 enum_bitfield_t(enumeration const & arg) -> enum_bitfield_t<enumeration>;
 
-template<enum_concept enumeration, typename... Args>
+template<bounded_enum enumeration, typename... Args>
 enum_bitfield_t(enumeration const & arg, Args &&... args) -> enum_bitfield_t<enumeration>;
 
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0
 
 #include "detail/static_call_operator_epilog.h"
 

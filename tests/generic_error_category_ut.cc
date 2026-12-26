@@ -224,8 +224,276 @@ namespace test_adl_enum_bounds_error_code
   }  // namespace test_adl_enum_bounds_error_code
   }  // namespace test_non_adl_decl_error_code
 
+namespace test_category_name
+  {
+// the texts of the names are followed by other characters, not by a zero
+inline constexpr std::string_view longer_text{"adl.name and more"};
+
+enum struct named_by_adl : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_by_adl)
+  {
+  using enum named_by_adl;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_by_adl) -> std::string_view { return "my.client"; }
+
+enum struct named_without_zero : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_without_zero)
+  {
+  using enum named_without_zero;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_without_zero) -> std::string_view
+  { return longer_text.substr(0, longer_text.find(' ')); }
+
+enum struct empty_name : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(empty_name)
+  {
+  using enum empty_name;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(empty_name) -> std::string_view { return {}; }
+
+// the name does not make an enumeration of error codes
+enum struct named_not_error : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_not_error)
+  {
+  using enum named_not_error;
+  return simple_enum::adl_info{failed, unknown};
+  }
+
+consteval auto adl_error_category_name(named_not_error) -> std::string_view { return "not.error"; }
+
+// a name of another type than std::string_view is an error when the category is used
+// (compile_fail/category_name_wrong_type.cc)
+enum struct named_as_pointer : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_as_pointer)
+  {
+  using enum named_as_pointer;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_as_pointer) -> char const * { return "pointer"; }
+
+// a name known only at run time: its category does not compile, so only the concept is checked
+enum struct named_at_run_time : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_at_run_time)
+  {
+  using enum named_at_run_time;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+inline std::string_view const run_time_name{"run time"};
+
+inline auto adl_error_category_name(named_at_run_time) -> std::string_view { return run_time_name; }
+
+// marked as an enumeration of error codes by adl_decl_error_code
+enum struct declared_by_function : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(declared_by_function)
+  {
+  using enum declared_by_function;
+  return simple_enum::adl_info{failed, unknown};
+  }
+
+consteval auto adl_decl_error_code(declared_by_function) -> bool { return true; }
+
+consteval auto adl_error_category_name(declared_by_function) -> std::string_view { return "by.function"; }
+
+// a specialization of std::is_error_code_enum without category_name
+enum struct specialized_without_name : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(specialized_without_name)
+  {
+  using enum specialized_without_name;
+  return simple_enum::adl_info{failed, unknown};
+  }
+
+consteval auto adl_error_category_name(specialized_without_name) -> std::string_view { return "from.function"; }
+
+// an enumeration without a scope is in the domain of the concept
+enum plain_error : uint8_t
+  {
+  plain_failed = 1,
+  plain_unknown
+  };
+
+consteval auto adl_enum_bounds(plain_error) { return simple_enum::adl_info{plain_failed, plain_unknown}; }
+
+consteval auto adl_error_category_name(plain_error) -> std::string_view { return "plain"; }
+
+// a type that is not an enumeration is outside of the domain
+struct not_enumeration
+  {
+  };
+
+consteval auto adl_error_category_name(not_enumeration) -> std::string_view { return "not.enumeration"; }
+
+// the specialization comes before adl_error_category_name
+enum struct named_twice : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_twice)
+  {
+  using enum named_twice;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_twice) -> std::string_view { return "from adl"; }
+  }  // namespace test_category_name
+
+template<>
+struct std::is_error_code_enum<test_category_name::named_twice> : true_type
+  {
+  static constexpr std::string_view category_name{std::string_view{"from specialization and more"}.substr(0, 19)};
+  };
+
+template<>
+struct std::is_error_code_enum<test_category_name::specialized_without_name> : true_type
+  {
+  };
+
+namespace test_category_name
+  {
+// adl_info is the same as before version 1.0.0: two and three arguments, a structural type, three fields
+template<simple_enum::adl_info<named_by_adl> info>
+struct takes_adl_info
+  {
+  static constexpr bool error_code_enum{info.error_code_enum};
+  };
+
+static_assert(not takes_adl_info<simple_enum::adl_info{named_by_adl::failed, named_by_adl::unknown}>::error_code_enum);
+static_assert(takes_adl_info<adl_enum_bounds(named_by_adl::failed)>::error_code_enum);
+
+consteval auto fields_of_adl_info() -> bool
+  {
+  auto const [first, last, error_code_enum]{adl_enum_bounds(named_by_adl::failed)};
+  return first == named_by_adl::failed and last == named_by_adl::unknown and error_code_enum;
+  }
+
+static_assert(fields_of_adl_info());
+
+static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl>);
+static_assert(simple_enum::concepts::adl_error_category_named<named_without_zero>);
+static_assert(simple_enum::concepts::adl_error_category_named<named_twice>);
+static_assert(simple_enum::concepts::adl_error_category_named<named_not_error>);
+static_assert(not simple_enum::concepts::adl_error_category_named<empty_name>);
+static_assert(not simple_enum::concepts::adl_error_category_named<named_as_pointer>);
+#ifndef SIMPLE_ENUM_CXX_MODULE
+static_assert(simple_enum::detail::adl_error_category_misdeclared<named_as_pointer>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<test_error_modern>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_at_run_time>);
+static_assert(simple_enum::detail::adl_error_category_not_constant<named_at_run_time>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<named_as_pointer>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<test_error_modern>);
+#endif
+static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl const>);
+static_assert(simple_enum::concepts::adl_error_category_named<declared_by_function>);
+static_assert(simple_enum::concepts::adl_error_category_named<specialized_without_name>);
+static_assert(simple_enum::concepts::adl_error_category_named<plain_error>);
+static_assert(not simple_enum::concepts::adl_error_category_named<not_enumeration>);
+static_assert(simple_enum::concepts::error_enum<declared_by_function>);
+static_assert(simple_enum::concepts::error_enum<specialized_without_name>);
+static_assert(not simple_enum::concepts::adl_error_category_named<test_error_modern>);
+static_assert(not simple_enum::concepts::adl_error_category_named<int>);
+
+static_assert(not simple_enum::concepts::error_enum<named_not_error>);
+static_assert(not std::is_error_code_enum_v<named_not_error>);
+
+static_assert(noexcept(simple_enum::make_error_code(named_by_adl::failed)));
+static_assert(noexcept(simple_enum::make_unexpected_ec(named_by_adl::failed)));
+static_assert(noexcept(simple_enum::generic_error_category<named_by_adl>::instance()));
+  }  // namespace test_category_name
+
 namespace
   {
+template<typename enumeration>
+auto category_name_of() -> std::string_view
+  { return simple_enum::generic_error_category<enumeration>::instance().name(); }
+
+suite category_name_tests = []
+{
+  using namespace boost::ut;
+  using namespace test_category_name;
+
+  "name from adl_error_category_name"_test = []
+  {
+    expect(eq("my.client"sv, category_name_of<named_by_adl>())) << "the function gives the name";
+    expect(eq("my.client"sv, std::string_view{make_error_code(named_by_adl::failed).category().name()}))
+      << "an error code has the category with the name from the function";
+  };
+
+  "name from a text without a zero at the end"_test
+    = [] { expect(eq("adl.name"sv, category_name_of<named_without_zero>())) << "the name ends where the view ends"; };
+
+  "empty name from adl_error_category_name"_test
+    = [] { expect(eq("Empty Name"sv, category_name_of<empty_name>())) << "an empty name gives the name of the type"; };
+
+  "name from adl_error_category_name with adl_decl_error_code"_test = [] -> void
+  {
+    expect(eq("by.function"sv, category_name_of<declared_by_function>()))
+      << "the name comes from the function also when adl_decl_error_code marks the error codes";
+  };
+
+  "name from adl_error_category_name with a specialization without category_name"_test = [] -> void
+  {
+    expect(eq("from.function"sv, category_name_of<specialized_without_name>()))
+      << "a specialization without category_name leaves the name to the function";
+  };
+
+  "specialization before adl_error_category_name"_test = []
+  {
+    expect(eq("from specialization"sv, category_name_of<named_twice>()))
+      << "the specialization comes first and its name ends where the view ends";
+  };
+};
+
 suite modern_error_category_tests = []
 {
   using namespace boost::ut;

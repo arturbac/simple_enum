@@ -7,63 +7,45 @@
 #include <simple_enum/generic_error_category.hpp>
 #include <simple_enum/basic_fixed_string.hpp>
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 
 /**
- * @brief Setting custom category name thru std::is_error_code_enum.
- *
- * Because std::is_error_code_enum must be specialized anyway it can be used to set different category name value. By
- * adding static constexpr std::string_view category_name to this specialization , users can provide a constexpr
- * std::string_view that represents a custom category name for their specific error enumeration. When not specialized
- * cateogry name will be deduced form enumeration type name applying Camel space Casing
- *
- * ErrorEnum The error enum class for which the category name is being defined. This type should conform
- *         to the concepts::error_enum concept, ensuring it is an enum suited for error representation.
+ * The name of an error category comes from the first of these sources:
+ * - category_name in a specialization of std::is_error_code_enum,
+ * - the function adl_error_category_name found by argument-dependent lookup, when its name is not empty,
+ * - the name of the enumeration in Camel Space Case.
  *
  * @code
- * enum class MyError {
- *     Error1,
- *     Error2
- * };
+ * enum class my_error { error1 = 1, error2 };
  *
- * template<>
- * struct simple_enum::error_category_name<MyError> {
- *     static constexpr std::string_view value = "My Error Category";
- * };
+ * consteval auto adl_enum_bounds(my_error) { return simple_enum::adl_info{my_error::error1, my_error::error2, true}; }
+ *
+ * consteval auto adl_error_category_name(my_error) -> std::string_view { return "my.category"; }
  * @endcode
  */
 
 namespace detail
   {
+  /// adl_error_category_name exists for the enumeration, but does not return std::string_view.
+  template<typename enumeration>
+  concept adl_error_category_misdeclared
+    = requires(enumeration e) { adl_error_category_name(e); } and not requires(enumeration e) {
+        { adl_error_category_name(e) } -> std::same_as<std::string_view>;
+      };
+
+  /// adl_error_category_name returns std::string_view, but the name is not known at compile time. The name as a
+  /// template argument makes the check false instead of an error, also when a specialization gives the name.
+  template<typename enumeration>
+  concept adl_error_category_not_constant = requires(enumeration e) {
+    { adl_error_category_name(e) } -> std::same_as<std::string_view>;
+  } and not requires { typename std::bool_constant<adl_error_category_name(enumeration{}).empty()>; };
+
   // Define the concept error_category_name_specialized
   template<typename ErrorEnum>
   concept error_category_name_specialized = requires {
     { std::is_error_code_enum<ErrorEnum>::category_name } -> std::same_as<std::string_view const &>;
   };
-
-  /*
-  // Example usage
-  template<error_enum ErrorEnum>
-  struct error_category_name<ErrorEnum> {
-      static constexpr std::string_view value = "DefaultErrorCategory";
-  };
-
-  // A test enum to specialize error_category_name
-  enum class MyError {
-      ErrorCode1,
-      ErrorCode2
-  };
-
-  // Specialization for MyError
-  template<>
-  struct error_category_name<MyError> {
-      static constexpr std::string_view value = "MyErrorCategory";
-  };
-
-  static_assert(error_category_name_specialized<MyError>, "MyError must specialize error_category_name with a static
-  constexpr std::string_view value.");
-  */
 
   template<concepts::error_enum ErrorEnum>
   struct cxx20_generic_error_category_name
@@ -72,11 +54,31 @@ namespace detail
     static constexpr size_t error_category_name_len{error_category_name.size()};
     };
 
+  /// The result owns the text and ends it with a zero: std::error_category::name returns char const *, and a
+  /// std::string_view does not promise a zero after its last character.
   template<concepts::error_enum ErrorEnum>
   consteval auto generic_error_category_name()
     {
+    static_assert(
+      not adl_error_category_misdeclared<ErrorEnum>,
+      "adl_error_category_name has to return std::string_view, for example "
+      "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
+    );
+    static_assert(
+      not adl_error_category_not_constant<ErrorEnum>,
+      "adl_error_category_name has to be known at compile time, for example "
+      "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
+    );
     if constexpr(error_category_name_specialized<ErrorEnum>)
-      return std::is_error_code_enum<ErrorEnum>::category_name;
+      {
+      constexpr std::string_view name{std::is_error_code_enum<ErrorEnum>::category_name};
+      return as_basic_fixed_string<char, name.size()>(name.data());
+      }
+    else if constexpr(concepts::adl_error_category_named<ErrorEnum>)
+      {
+      constexpr std::string_view name{adl_error_category_name(ErrorEnum{})};
+      return as_basic_fixed_string<char, name.size()>(name.data());
+      }
     else
       {
       using meta = cxx20_generic_error_category_name<ErrorEnum>;
@@ -101,7 +103,7 @@ std::string generic_error_category<ErrorEnum>::message(int ev) const
   }
 
 template<concepts::error_enum ErrorEnum>
-auto generic_error_category<ErrorEnum>::instance() -> generic_error_category<ErrorEnum> const &
+auto generic_error_category<ErrorEnum>::instance() noexcept -> generic_error_category<ErrorEnum> const &
   {
   static generic_error_category category
 #ifdef __clang__
@@ -116,4 +118,4 @@ auto generic_error_category<ErrorEnum>::make_error_code(ErrorEnum e) noexcept ->
   {
   return {static_cast<int>(e), generic_error_category<ErrorEnum>::instance()};
   }
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0

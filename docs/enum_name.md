@@ -9,7 +9,7 @@ The `enum_name` function object provides a mechanism to convert enumeration valu
 ```cpp
 struct enum_name_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   constexpr auto operator()(enum_type value) const noexcept
     -> std::string_view
   };

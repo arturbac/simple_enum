@@ -30,7 +30,7 @@ enum class function_error
 
 ## Simplified modern adl way using only adl_enum_bounds
 
-Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass last argument as true declaring it as error enum:
+Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass `true` as the third argument declaring it as error enum:
 
 ```cpp
 consteval auto adl_enum_bounds(function_error) 
@@ -40,6 +40,34 @@ consteval auto adl_enum_bounds(function_error)
   }
 }  // namespace custom_error_example
 ```
+
+### Name of the category
+
+The function `adl_error_category_name` gives the name of the error category:
+
+```cpp
+namespace custom_error_example
+{
+consteval auto adl_error_category_name(function_error) -> std::string_view { return "my.category"; }
+}  // namespace custom_error_example
+```
+
+- Declare it in the namespace of the enumeration, next to `adl_enum_bounds`, in the same header, so that every use of the
+  category sees it. Argument-dependent lookup does not find a function in another namespace.
+- It returns `std::string_view` and is known at compile time (`consteval` or `constexpr`). Another type of the result, for
+  example `char const *` of `consteval auto … { return "my.category"; }`, or a function not known at compile time stops the
+  compilation with an error, also when a specialization of `std::is_error_code_enum` gives the name.
+- The function only names the category; the enumeration is declared as one of error codes as before, with
+  `adl_info{…, true}` or `adl_decl_error_code`.
+
+The name comes from the first of these sources:
+
+1. `category_name` in a specialization of `std::is_error_code_enum` (see below),
+2. `adl_error_category_name`, when the name is not empty,
+3. the name of the enumeration in Camel Space Case; for `function_error` without the function it is `Function Error`.
+
+The library copies the text at compile time, so the `std::string_view` does not need a terminating zero.
+
 ## Alternative old way with separate adl_decl_error_code or by specializing std::is_error_code_enum
 
 Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities:
@@ -98,6 +126,10 @@ To ensure there's only a single instantiation of the error category, include the
 
 template class simple_enum::generic_error_category<function_error>;
 ```
+
+## Exceptions
+
+`make_error_code`, `make_unexpected_ec` and `generic_error_category::instance()` are `noexcept`.
 
 ## Using the Custom Error Category
 

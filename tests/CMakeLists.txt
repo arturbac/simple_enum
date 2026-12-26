@@ -42,8 +42,18 @@ endif()
 add_ut_test(test_simple_enum.cc)
 target_compile_definitions(test_simple_enum PRIVATE BOOST_UT_DISABLE_MODULE)
 
+add_ut_test(bounds_ut.cc)
+
+add_ut_test(concepts_ut.cc)
+
+add_ut_test(anonymous_namespace_ut.cc)
+
+add_ut_test(template_argument_ut.cc)
+
 add_ut_test(ranges_views_ut.cc)
 target_compile_definitions(ranges_views_ut PRIVATE BOOST_UT_DISABLE_MODULE)
+
+add_ut_test(enum_view_ut.cc)
 
 add_ut_test(enum_cast_ut.cc)
 target_compile_definitions(enum_cast_ut PRIVATE BOOST_UT_DISABLE_MODULE)
@@ -61,6 +71,42 @@ target_compile_definitions(generic_error_category_ut PRIVATE BOOST_UT_DISABLE_MO
 if(NOT SIMPLE_ENUM_ENABLE_MODULE)
   add_ut_test(expected_conformance_ut.cc)
   target_compile_definitions(expected_conformance_ut PRIVATE BOOST_UT_DISABLE_MODULE)
+endif()
+
+# An enumeration without bounds has to stop the compilation with a message that says what is missing.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
+  separate_arguments(bounds_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
+  foreach(case bounds_missing bounds_misspelled bounds_only_last bounds_wrong_result)
+    add_test(
+      NAME ${case}
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc)
+    set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
+                                            "${case}\\.cc:[0-9]+:[0-9]+: error.*bounded_enum.*has_valid_adl_enum_bounds")
+  endforeach()
+
+  # An enumerator right after the last bound stops it too.
+  add_test(
+    NAME enumerator_after_last
+    COMMAND
+      ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/enumerator_after_last.cc)
+  set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
+                                                        "error: static assertion failed[^\n]*right after the last bound")
+
+  # A name of the error category of another type than std::string_view, or not known at compile time, stops it too.
+  foreach(case category_name_wrong_type category_name_not_constant category_name_not_constant_specialized)
+    add_test(
+      NAME ${case}
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc)
+  endforeach()
+  set_tests_properties(category_name_wrong_type PROPERTIES PASS_REGULAR_EXPRESSION
+                                                           "static assert[^\n]*adl_error_category_name has to return")
+  set_tests_properties(category_name_not_constant category_name_not_constant_specialized
+                       PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to be known at compile time")
 endif()
 
 # An ignored result has to give a warning of the compiler with every C++ library.

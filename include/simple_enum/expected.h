@@ -17,6 +17,7 @@
 #include <concepts>
 #include <type_traits>
 #include <memory>
+#include <new>
 #include <cassert>
 #include <functional>
 #include <exception>
@@ -119,12 +120,16 @@ namespace detail
       };
 
     T value;
-    std::conditional_t<use_noexcept, empty_t, T *> release_address;
+    std::conditional_t<use_noexcept, empty_t, T *> release_address{};
 
-    constexpr explicit revert_if_except_t(T && v, T * release_addr) : value(std::move(v))
+    constexpr explicit revert_if_except_t(T && v) : value(std::move(v)) {}
+
+    /// Destroys the object the value was moved from; from now on the destructor builds it again at the same address.
+    constexpr void destroy_source(T * source) noexcept
       {
       if constexpr(!use_noexcept)
-        release_address = release_addr;
+        release_address = std::launder(source);  // the address of the storage, it outlives the object
+      std::destroy_at(source);
       }
 
     constexpr ~revert_if_except_t()
@@ -225,6 +230,12 @@ unexpected(E) -> unexpected<E>;
 template<typename E>
 class bad_expected_access;
 
+#ifdef __clang__
+#pragma clang diagnostic push
+// header-only library: no translation unit for an out-of-line key function,
+// the vtable is emitted inline in each translation unit and merged by the linker
+#pragma clang diagnostic ignored "-Wweak-vtables"
+#endif
 template<>
 class bad_expected_access<void> : public std::exception
   {
@@ -240,14 +251,13 @@ protected:
 public:
   [[nodiscard]]
   char const * what() const noexcept override
-#ifdef SMALL_VECTORS_EXPECTED_VTABLE_INSTANTATION
-    ;
-#else
     {
     return "access to expected value without value";
     }
-#endif
   };
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 template<typename E>
 class bad_expected_access : public bad_expected_access<void>
@@ -566,8 +576,8 @@ private:
     else
       {
       static_assert(std::is_nothrow_move_constructible_v<EU>);
-      detail::revert_if_except_t<false, EU> obj(std::move(*old_value), old_value);
-      std::destroy_at(old_value);
+      detail::revert_if_except_t<false, EU> obj(std::move(*old_value));
+      obj.destroy_source(old_value);
       std::construct_at(new_value, std::forward<A>(arg));
       obj.release();
       }
@@ -966,7 +976,8 @@ public:
         std::destroy_at(std::addressof(error_));
       has_value_ = true;
       }
-    return *std::construct_at(std::addressof(value_), std::forward<Args>(args)...);
+    std::construct_at(std::addressof(value_), std::forward<Args>(args)...);
+    return value_;
     }
 
   template<typename U, typename... Args>
@@ -984,7 +995,8 @@ public:
         std::destroy_at(std::addressof(error_));
       has_value_ = true;
       }
-    return *std::construct_at(std::addressof(value_), il, std::forward<Args>(args)...);
+    std::construct_at(std::addressof(value_), il, std::forward<Args>(args)...);
+    return value_;
     }
 
   constexpr void swap(expected & other) noexcept(detail::swap_no_throw<T, E>)
@@ -1559,16 +1571,16 @@ namespace detail
       {
       if constexpr(std::is_nothrow_move_constructible_v<E>)
         {
-        revert_if_except_t<std::is_nothrow_move_constructible_v<T>, E> temp{std::move(*r_error), r_error};
-        std::destroy_at(r_error);
+        revert_if_except_t<std::is_nothrow_move_constructible_v<T>, E> temp{std::move(*r_error)};
+        temp.destroy_source(r_error);
         std::construct_at(r_value, std::move(*l_value));
         std::destroy_at(l_value);
         std::construct_at(l_error, temp.release());
         }
       else
         {
-        revert_if_except_t<false, T> temp{std::move(*l_value), l_value};
-        std::destroy_at(l_value);
+        revert_if_except_t<false, T> temp{std::move(*l_value)};
+        temp.destroy_source(l_value);
         std::construct_at(l_error, std::move(*r_error));
         std::destroy_at(r_error);
         std::construct_at(r_value, temp.release());

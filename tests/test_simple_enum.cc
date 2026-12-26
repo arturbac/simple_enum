@@ -60,6 +60,18 @@ consteval auto adl_enum_bounds(enum_bounded) { return simple_enum::adl_info{enum
 static_assert(simple_enum::detail::enum_meta_info_t<enum_bounded>::first() == enum_bounded::v1);
 static_assert(simple_enum::detail::enum_meta_info_t<enum_bounded>::last() == enum_bounded::v3);
 
+// text_length takes the builtin where it is known to exist; both variants give the same length
+static_assert(simple_enum::detail::text_length_constexpr("") == 0);
+static_assert(simple_enum::detail::text_length_constexpr("a") == 1);
+static_assert(simple_enum::detail::text_length("") == 0);
+static_assert(simple_enum::detail::text_length("a") == 1);
+static_assert(
+  simple_enum::detail::text_length(se::f<enum_bounded::v2>())
+  == simple_enum::detail::text_length_constexpr(se::f<enum_bounded::v2>())
+);
+static_assert(
+  simple_enum::detail::text_length(se::f<enum_bounded::v2>()) == std::string_view{se::f<enum_bounded::v2>()}.size()
+);
 #endif
 
 static_assert(simple_enum::limits::min<enum_bounded>() == enum_bounded::v1);
@@ -72,10 +84,8 @@ enum struct enum_upper_bounded
   v3,
   last = v3
   };
-#ifndef SIMPLE_ENUM_CXX_MODULE
-static_assert(simple_enum::detail::enum_meta_info_t<enum_upper_bounded>::first() == static_cast<enum_upper_bounded>(0));
-static_assert(simple_enum::detail::enum_meta_info_t<enum_upper_bounded>::last() == enum_upper_bounded::last);
-#endif
+
+static_assert(not simple_enum::bounded_enum<enum_upper_bounded>);
 
 enum struct enum_lower_bounded
   {
@@ -84,13 +94,7 @@ enum struct enum_lower_bounded
   first = v1
   };
 
-#ifndef SIMPLE_ENUM_CXX_MODULE
-static_assert(simple_enum::detail::enum_meta_info_t<enum_lower_bounded>::first() == enum_lower_bounded::v1);
-static_assert(
-  simple_enum::detail::enum_meta_info_t<enum_lower_bounded>::last()
-  == static_cast<enum_lower_bounded>(simple_enum::default_unbounded_upper_range)
-);
-#endif
+static_assert(not simple_enum::bounded_enum<enum_lower_bounded>);
 
 enum struct enum_unbounded
   {
@@ -107,15 +111,10 @@ enum struct enum_unbounded_sparse
   v1 = 9,
   v2
   };
-#ifndef SIMPLE_ENUM_CXX_MODULE
-static_assert(
-  simple_enum::detail::enum_meta_info_t<enum_unbounded_sparse>::first() == static_cast<enum_unbounded_sparse>(0)
-);
-static_assert(
-  simple_enum::detail::enum_meta_info_t<enum_unbounded_sparse>::last()
-  == static_cast<enum_unbounded_sparse>(simple_enum::default_unbounded_upper_range)
-);
-#endif
+
+static_assert(not simple_enum::bounded_enum<enum_unbounded>);
+static_assert(not simple_enum::bounded_enum<enum_unbounded_sparse>);
+
 enum weak_global_untyped_e
   {
   v1 = 1,
@@ -130,6 +129,42 @@ consteval auto adl_enum_bounds(weak_global_untyped_e)
 
 static_assert(simple_enum::limits::min<weak_global_untyped_e>() == weak_global_untyped_e::v1);
 static_assert(simple_enum::limits::max<weak_global_untyped_e>() == weak_global_untyped_e::v3);
+
+// Without a fixed underlying type an enumeration has only the values of the smallest bit-field that holds the
+// enumerators: 0 to 3 here and 0 to 15 below. clang rejects a constant outside of them.
+enum weak_global_untyped_narrow_e
+  {
+  n0,
+  n1,
+  n2
+  };
+
+consteval auto adl_enum_bounds(weak_global_untyped_narrow_e) { return simple_enum::adl_info{n0, n2}; }
+
+static_assert(simple_enum::enum_name(n0) == "n0");
+static_assert(simple_enum::enum_name(n2) == "n2");
+
+enum weak_global_untyped_wide_e
+  {
+  w0,
+  w9 = 9,
+  w12 = 12
+  };
+
+consteval auto adl_enum_bounds(weak_global_untyped_wide_e) { return simple_enum::adl_info{w0, w12}; }
+
+static_assert(simple_enum::enum_name(w9) == "w9");
+static_assert(simple_enum::enum_name(w12) == "w12");
+static_assert(simple_enum::enum_name(static_cast<weak_global_untyped_wide_e>(5)).empty());
+
+enum weak_global_untyped_unbounded_e
+  {
+  u0,
+  u1,
+  u2
+  };
+
+static_assert(not simple_enum::bounded_enum<weak_global_untyped_unbounded_e>);
 
 // check for external declarations
 enum struct global_untyped_externaly_e
@@ -582,15 +617,6 @@ static ut::suite<"simple_enum"> _ = []
     cont_pass<enum_unbounded_sparse::v2>(value, offset);
   };
 #endif
-  "test unbounded"_test = []
-  {
-    ut::expect(enum_name(enum_unbounded::v1) == "v1");
-    ut::expect(enum_name(enum_unbounded::v2) == "v2");
-    ut::expect(enum_name(enum_unbounded::v6a) == "v6a");
-
-    ut::expect(enum_name(enum_unbounded_sparse::v1) == "v1");
-    ut::expect(enum_name(enum_unbounded_sparse::v2) == "v2");
-  };
   "test variations"_test = []
   {
     ut::expect(enum_name(one_elem_untyped::v1) == "v1");

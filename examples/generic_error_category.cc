@@ -24,7 +24,7 @@ enum class function_error
 #define USE_ADL_WAY_TO_DECL_ERROR_CODE 1
 
 #if USE_ADL_WAY_TO_DECL_ERROR_CODE == 1
-// as part of adl_enum_bounds passing true as last constructor argument
+// as part of adl_enum_bounds passing true as the third constructor argument
 consteval auto adl_enum_bounds(function_error)
   {
   using enum function_error;

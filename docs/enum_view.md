@@ -6,13 +6,23 @@
 
 ## Requirements
 
-- `enumeration`: The enum type over which the view is created must satisfy the `enum_concept`, ensuring it is an enumeration.
+- `enumeration`: The enum type over which the view is created must satisfy `bounded_enum`, see [bounds](enum_bounds.md).
 
 ## Constructors
 
-- **Default Constructor**: Initializes the view to cover the entire range of the enumeration. Requires the enumeration to satisfy `bounded_enum`, ensuring that `first` and `last` values are defined.
+- **Default Constructor**: Initializes the view to cover the entire range of the enumeration.
   
-- **Range Constructor**: Initializes the view with custom first and last enumeration values provided.
+- **Range Constructor**: Initializes the view with custom first and last enumeration values provided. The view has only
+  the values inside of the [bounds](enum_bounds.md); it is empty when there are none or when last is before first.
+
+## The Last Value
+
+The view includes its last value inside of the bounds, also when it is the largest value of the underlying type
+(`enum class e : bool`, bounds 0 to 255 of `uint8_t`) and when the enumeration has no given underlying type. The iterator of
+such an enumeration ([`last_without_successor`](concepts.md)) holds the state "past the end" next to the value and is
+larger by it; the iterator of every other enumeration holds only the value.
+
+The arithmetic of the iterator and `size()` need a number of values that fits in `std::ptrdiff_t`.
 
 ## Example Usage
 

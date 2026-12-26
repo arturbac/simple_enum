@@ -5,75 +5,16 @@
 #include <simple_enum/core.hpp>
 
 #include <utility>
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
 #if defined(__cpp_lib_source_location)
 #include <source_location>
 #endif
 #include <array>
+#include <limits>
+#include <type_traits>
 #include "detail/static_call_operator_prolog.h"
-
-namespace simple_enum::inline v0_9
-  {
-namespace detail
-  {
-  struct meta_info_bounds_traits
-    {
-    bool lower_bound;
-    bool upper_bound;
-    };
-
-  template<typename enumeration, meta_info_bounds_traits bi = meta_info_bounds_traits{}>
-  struct meta_info : std::false_type
-    {
-    static constexpr enumeration first = static_cast<enumeration>(0);
-    static constexpr enumeration last = static_cast<enumeration>(default_unbounded_upper_range);
-    };
-
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = true, .upper_bound = true}>
-    {
-    static constexpr enumeration first = enumeration::first;
-    static constexpr enumeration last = enumeration::last;
-    };
-
-  // default assume range 0 - 10
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = true, .upper_bound = false}>
-    {
-    static constexpr enumeration first = enumeration::first;
-    static constexpr enumeration last = static_cast<enumeration>(default_unbounded_upper_range);
-    };
-
-  template<typename enumeration>
-  struct meta_info<enumeration, meta_info_bounds_traits{.lower_bound = false, .upper_bound = true}>
-    {
-    static constexpr enumeration first = static_cast<enumeration>(0);
-    static constexpr enumeration last = enumeration::last;
-    };
-
-  // strange compile time error on msvc when meta_info_bounds_traits are used directly in template arguments
-  template<typename enumeration>
-  struct msvc_meta_info_wrapper
-    {
-    static constexpr meta_info_bounds_traits traits{
-      .lower_bound = lower_bounded_enum<enumeration>, .upper_bound = upper_bounded_enum<enumeration>
-    };
-    using type = meta_info<enumeration, traits>;
-    };
-
-  template<typename enumeration>
-  consteval auto get_meta_info()
-    {
-    if constexpr(detail::has_valid_adl_enum_bounds<enumeration>)
-      return adl_enum_bounds(enumeration{});
-    else if constexpr(has_info_specialization<enumeration>)
-      return info<enumeration>{};
-    else
-      return typename msvc_meta_info_wrapper<enumeration>::type{};
-    }
-  }  // namespace detail
-  }  // namespace simple_enum::inline v0_9
 
 // this namespace is for reducing time crunching source location and .text data
 namespace se
@@ -122,7 +63,7 @@ inline constexpr char end_of_enumeration_name = '>';
 
   }  // namespace se
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 namespace detail
   {
@@ -147,6 +88,66 @@ namespace detail
     meta_name enumeration_name;
     };
 
+  /// The length of a text ended with 0, counted without a builtin of the compiler.
+  [[nodiscard]]
+  constexpr auto text_length_constexpr(char const * text) noexcept -> std::size_t
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    std::size_t length{};
+    while(text[length] != '\0')
+      ++length;
+    return length;
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
+  /// The length of a text ended with 0: the builtin, which is fast at compile time, where it is known to exist, and
+  /// text_length_constexpr otherwise. cl does not define __has_builtin; cl with _MSC_VER 1952 was checked to have
+  /// __builtin_strlen in a constant expression.
+  [[nodiscard]]
+  constexpr auto text_length(char const * text) noexcept -> std::size_t
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_strlen)
+    return __builtin_strlen(text);
+#else
+    return text_length_constexpr(text);
+#endif
+#elif defined(_MSC_VER) and _MSC_VER >= 1952
+    return __builtin_strlen(text);
+#else
+    return text_length_constexpr(text);
+#endif
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
+  /// The last end_of_enum of the text; an earlier one belongs to an argument of a template, for example
+  /// owner_t<int[3]>.
+  template<char end_of_enum>
+  [[nodiscard]]
+  constexpr auto find_end(char const * text [[clang::lifetimebound]]) noexcept -> char const *
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    // text_length uses the builtin where it exists, std::string_view goes through the text at compile time
+    text += text_length(text);
+    while(*text != end_of_enum)
+      --text;
+    return text;
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
   template<char end_of_enum = ']'>
   constexpr void parse_enumeration_name(char const * str, meta_name & result) noexcept
     {
@@ -158,7 +159,8 @@ namespace detail
     char const * prev_colon = str;
     char const * current_colon = str;
 
-    while(*str != end_of_enum)
+    char const * const end_of_text{find_end<end_of_enum>(str)};
+    while(str != end_of_text)
       {
       if(*str == ':')
         {
@@ -174,7 +176,7 @@ namespace detail
         str += 1;
         continue;
         }
-#if defined(_MSC_VER) || defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
+#if (defined(_MSC_VER) and not defined(__clang__)) or defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
       else if(*str == ' ')  // msvc
         {
         prev_colon = current_colon;
@@ -202,7 +204,7 @@ namespace detail
       prev_colon += 2;
     else if(*prev_colon == '(')
       ++prev_colon;
-#if defined(_MSC_VER) || defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
+#if (defined(_MSC_VER) and not defined(__clang__)) or defined(SIMPLE_ENNUM_ENABLE_PEN_TEST)
     else if(*prev_colon == ' ')  // msvc
       ++prev_colon;
 #endif
@@ -232,6 +234,28 @@ namespace detail
     return result;
     }
 
+  /// Has the value printed by the compiler an enumerator. A value without one is a cast number: (type)3.
+  /// Clang prints also (anonymous namespace)::type::name, so there the end of the text tells it. Going through the
+  /// whole text of every such value would take a noticeable part of the time of compilation.
+  [[nodiscard]]
+  constexpr auto is_enumerator_text(char const * text) noexcept -> bool
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+    if(*text != '(') [[likely]]
+      return true;
+
+    // the last character is end_of_enumeration_name
+    char const * last{text + text_length(text) - 2};
+    while(*last >= '0' and *last <= '9')
+      --last;
+    return *last != ')' and *last != '-';
+#pragma clang unsafe_buffer_usage end
+#else
+    return *text != '(';
+#endif
+    }
+
   template<auto enumeration>
   constexpr auto first_pass(meta_name & res) noexcept
     {
@@ -240,15 +264,14 @@ namespace detail
 #endif
     char const * const func{se::f<enumeration>()};
     char const * end_of_name{func + se::initial_offset};
-    res.is_valid = *(end_of_name + 1) != '(';
+    res.is_valid = is_enumerator_text(end_of_name + 1);
 
     char const * last_colon{end_of_name};
 
-#ifdef _MSC_VER
+    char const * const end_of_text{find_end<se::end_of_enumeration_name>(func)};
+#if defined(_MSC_VER) and not defined(__clang__)
     size_t was_undefined{};
-#endif
-    for(; *end_of_name != se::end_of_enumeration_name; ++end_of_name)
-#ifdef _MSC_VER
+    for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':')
         last_colon = end_of_name;
       else if(*end_of_name == ')')
@@ -257,6 +280,7 @@ namespace detail
         was_undefined = 5;
         }
 #else
+    for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':' || *end_of_name == ')')
         last_colon = end_of_name;
 #endif
@@ -268,7 +292,7 @@ namespace detail
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage end
 #endif
-#ifdef _MSC_VER
+#if defined(_MSC_VER) and not defined(__clang__)
     return size_t(last_colon - func) + 1 - was_undefined;
 #else
     return size_t(last_colon - func) + 1;
@@ -282,7 +306,7 @@ namespace detail
 #pragma clang unsafe_buffer_usage begin
 #endif
     char const * const func{se::f<enumeration>()};
-    res.is_valid = *(func + se::initial_offset + 1) != '(';
+    res.is_valid = is_enumerator_text(func + se::initial_offset + 1);
     char const * end_of_name{func + enum_beg};
     char const * enumeration_name{end_of_name};
     if(res.is_valid)
@@ -304,7 +328,7 @@ namespace detail
     (..., cont_pass<static_cast<enum_type>(first + utype(indices))>(meta[indices + 1], enum_beg));
     }
 
-  template<enum_concept enum_type, std::integral auto first_index, std::integral auto last_index>
+  template<bounded_enum enum_type, std::integral auto first_index, std::integral auto last_index>
   constexpr auto prepare_enum_meta_info() noexcept -> std::array<detail::meta_name, last_index - first_index + 1>
     {
     constexpr std::size_t size_{last_index - first_index + 1};
@@ -315,9 +339,53 @@ namespace detail
     return meta;
     }
 
-  template<enum_concept enum_type>
+  /// Has the value an enumerator.
+  template<auto enumeration>
+  consteval auto is_named() noexcept -> bool
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    return is_enumerator_text(se::f<enumeration>() + se::initial_offset + 1);
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
+  template<bounded_enum enumeration>
+  consteval auto named_after_last() noexcept -> bool
+    {
+    using underlying_type = std::underlying_type_t<enumeration>;
+    constexpr underlying_type last{std::to_underlying(get_meta_info<enumeration>().last)};
+    if constexpr(last != std::numeric_limits<underlying_type>::max())
+      {
+      constexpr auto next{underlying_type(last + 1)};
+      if constexpr(concepts::value_of_enumeration<enumeration, next>)
+        return is_named<static_cast<enumeration>(next)>();
+      }
+    return false;
+    }
+  }  // namespace detail
+
+namespace concepts
+  {
+  /// There is an enumerator right after the last bound: the bound is wrong or the enumerator is a number of values.
+  /// An enumerator behind a gap is not looked for.
+  template<typename enumeration>
+  concept enumerator_after_last = bounded_enum<enumeration> and detail::named_after_last<enumeration>();
+  }  // namespace concepts
+
+namespace detail
+  {
+  template<bounded_enum enum_type>
   struct enum_base_info_t
     {
+    static_assert(
+      not concepts::enumerator_after_last<enum_type>,
+      "an enumerator stands right after the last bound of the enumeration: correct the last bound or remove the "
+      "enumerator, enum_size_v gives the number of values"
+    );
+
     static constexpr auto emum_info_ = get_meta_info<enum_type>();
 
     static constexpr auto first() noexcept { return emum_info_.first; }
@@ -328,10 +396,12 @@ namespace detail
 
     static constexpr auto last_index() noexcept { return simple_enum::detail::to_underlying(emum_info_.last); }
 
-    static constexpr auto size() noexcept -> std::size_t { return last_index() - first_index() + 1; }
+    // unsigned: the largest value of a signed type has no next one
+    static constexpr auto size() noexcept -> std::size_t
+      { return std::size_t(last_index()) - std::size_t(first_index()) + 1; }
     };
 
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   struct enum_meta_info_t : public enum_base_info_t<enum_type>
     {
     using base = enum_base_info_t<enum_type>;
@@ -345,7 +415,7 @@ namespace detail
 
 struct enum_name_t
   {
-  template<enum_concept enum_type>
+  template<bounded_enum enum_type>
   static_call_operator constexpr auto operator()(enum_type value) static_call_operator_const noexcept
     -> std::string_view
     {
@@ -432,7 +502,7 @@ namespace limits
   inline constexpr detail::max_t<enumeration> max{};
   }  // namespace limits
 
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0
 
 #include "detail/static_call_operator_epilog.h"
 

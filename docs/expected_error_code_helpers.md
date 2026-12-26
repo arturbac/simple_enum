@@ -36,7 +36,7 @@ using unexpected_ec = cxx23::unexpected<std::error_code>;
 
 ```cpp
 template<concepts::error_enum ErrorEnum>
-[[nodiscard]] auto make_unexpected_ec(ErrorEnum e) -> unexpected_ec;
+auto make_unexpected_ec(ErrorEnum e) noexcept -> unexpected_ec;
 ```
 
 - **Usage**: Creates an `unexpected_ec` object from an enumeration value `e` representing an error. This leverages `make_error_code` to convert enumeration to `std::error_code`.
