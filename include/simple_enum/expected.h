@@ -230,6 +230,12 @@ unexpected(E) -> unexpected<E>;
 template<typename E>
 class bad_expected_access;
 
+#ifdef __clang__
+#pragma clang diagnostic push
+// header-only library: no translation unit for an out-of-line key function,
+// the vtable is emitted inline in each translation unit and merged by the linker
+#pragma clang diagnostic ignored "-Wweak-vtables"
+#endif
 template<>
 class bad_expected_access<void> : public std::exception
   {
@@ -245,14 +251,13 @@ protected:
 public:
   [[nodiscard]]
   char const * what() const noexcept override
-#ifdef SMALL_VECTORS_EXPECTED_VTABLE_INSTANTATION
-    ;
-#else
     {
     return "access to expected value without value";
     }
-#endif
   };
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 template<typename E>
 class bad_expected_access : public bad_expected_access<void>
