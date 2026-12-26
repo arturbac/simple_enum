@@ -255,7 +255,8 @@ consteval auto adl_enum_bounds(named_without_zero)
   return simple_enum::adl_info{failed, unknown, true};
   }
 
-consteval auto adl_error_category_name(named_without_zero) -> std::string_view { return longer_text.substr(0, 8); }
+consteval auto adl_error_category_name(named_without_zero) -> std::string_view
+  { return longer_text.substr(0, longer_text.find(' ')); }
 
 enum struct empty_name : uint8_t
   {
@@ -333,11 +334,11 @@ struct takes_adl_info
   };
 
 static_assert(not takes_adl_info<simple_enum::adl_info{named_by_adl::failed, named_by_adl::unknown}>::error_code_enum);
-static_assert(takes_adl_info<adl_enum_bounds(named_by_adl{})>::error_code_enum);
+static_assert(takes_adl_info<adl_enum_bounds(named_by_adl::failed)>::error_code_enum);
 
 consteval auto fields_of_adl_info() -> bool
   {
-  auto const [first, last, error_code_enum]{adl_enum_bounds(named_by_adl{})};
+  auto const [first, last, error_code_enum]{adl_enum_bounds(named_by_adl::failed)};
   return first == named_by_adl::failed and last == named_by_adl::unknown and error_code_enum;
   }
 
@@ -353,7 +354,7 @@ static_assert(not simple_enum::concepts::adl_error_category_named<test_error_mod
 static_assert(not simple_enum::concepts::adl_error_category_named<int>);
 
 static_assert(not simple_enum::concepts::error_enum<named_not_error>);
-static_assert(not std::is_error_code_enum<named_not_error>::value);
+static_assert(not std::is_error_code_enum_v<named_not_error>);
 
 static_assert(noexcept(simple_enum::make_error_code(named_by_adl::failed)));
 static_assert(noexcept(simple_enum::make_unexpected_ec(named_by_adl::failed)));
