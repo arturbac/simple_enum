@@ -87,6 +87,25 @@ namespace detail
     meta_name enumeration_name;
     };
 
+  /// The last end_of_enum of the text; an earlier one belongs to an argument of a template, for example
+  /// owner_t<int[3]>.
+  template<char end_of_enum>
+  [[nodiscard]]
+  constexpr auto find_end(char const * text [[clang::lifetimebound]]) noexcept -> char const *
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+#endif
+    // the builtin is evaluated at once, std::string_view goes through the text at compile time
+    text += __builtin_strlen(text);
+    while(*text != end_of_enum)
+      --text;
+    return text;
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage end
+#endif
+    }
+
   template<char end_of_enum = ']'>
   constexpr void parse_enumeration_name(char const * str, meta_name & result) noexcept
     {
@@ -98,7 +117,8 @@ namespace detail
     char const * prev_colon = str;
     char const * current_colon = str;
 
-    while(*str != end_of_enum)
+    char const * const end_of_text{find_end<end_of_enum>(str)};
+    while(str != end_of_text)
       {
       if(*str == ':')
         {
@@ -206,12 +226,9 @@ namespace detail
 
     char const * last_colon{end_of_name};
 
+    char const * const end_of_text{find_end<se::end_of_enumeration_name>(func)};
 #ifdef _MSC_VER
     size_t was_undefined{};
-    // the arguments of a template have the same '>', the end of the enumerator is the last one
-    char const * end_of_text{func + std::string_view{func}.size()};
-    while(*end_of_text != se::end_of_enumeration_name)
-      --end_of_text;
     for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':')
         last_colon = end_of_name;
@@ -221,7 +238,7 @@ namespace detail
         was_undefined = 5;
         }
 #else
-    for(; *end_of_name != se::end_of_enumeration_name; ++end_of_name)
+    for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':' || *end_of_name == ')')
         last_colon = end_of_name;
 #endif

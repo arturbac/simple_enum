@@ -48,6 +48,8 @@ add_ut_test(concepts_ut.cc)
 
 add_ut_test(anonymous_namespace_ut.cc)
 
+add_ut_test(template_argument_ut.cc)
+
 add_ut_test(ranges_views_ut.cc)
 target_compile_definitions(ranges_views_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
