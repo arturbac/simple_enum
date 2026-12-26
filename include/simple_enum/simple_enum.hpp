@@ -208,9 +208,11 @@ namespace detail
 
 #ifdef _MSC_VER
     size_t was_undefined{};
-#endif
-    for(; *end_of_name != se::end_of_enumeration_name; ++end_of_name)
-#ifdef _MSC_VER
+    // the arguments of a template have the same '>', the end of the enumerator is the last one
+    char const * end_of_text{func + std::string_view{func}.size()};
+    while(*end_of_text != se::end_of_enumeration_name)
+      --end_of_text;
+    for(; end_of_name != end_of_text; ++end_of_name)
       if(*end_of_name == ':')
         last_colon = end_of_name;
       else if(*end_of_name == ')')
@@ -219,6 +221,7 @@ namespace detail
         was_undefined = 5;
         }
 #else
+    for(; *end_of_name != se::end_of_enumeration_name; ++end_of_name)
       if(*end_of_name == ':' || *end_of_name == ')')
         last_colon = end_of_name;
 #endif
