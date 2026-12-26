@@ -18,11 +18,16 @@ In below enumeration
 enum struct permission_t { read = -1, write = 2, execute = 3, first = read, last = execute };
 ```
 
+Only the values inside of the [bounds](enum_bounds.md) have a bit. An enumerator outside of them, before the first
+bound or behind a gap after the last one, is allowed: writing it does nothing and reading it gives `false`. The same holds for a value without a
+name inside of the bounds, made by a cast. The unused bits are always 0, also after the default initialization, so `==`
+and `!=` compare only the values of the enumeration.
+
 ## `enum_bitfield_t` Interface
 
 ```cpp
 
-template<enum_concept enum_type_t>
+template<bounded_enum enum_type_t>
 struct enum_bitfield_t;
 
 ```
@@ -62,7 +67,7 @@ enum_bitfield_t support class template argument deducation when using arguments
  
 ```cpp
   {
-  enum struct large_enum_t { v0, v1, v2, v3 ...  v39};
+  enum struct large_enum_t { v0, v1, v2, v3 ...  v39, first = v0, last = v39 };
   
   static_assert((enum_bitfield_t{v16, v21} | enum_bitfield_t{v31, v5}) 
                                         == enum_bitfield_t{v21, v16, v5, v31});

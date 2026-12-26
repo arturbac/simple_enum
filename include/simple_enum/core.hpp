@@ -3,28 +3,16 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 
+#include <simple_enum/concepts.hpp>
 #include <concepts>
+#include <string_view>
 #include <type_traits>
 
-#define SIMPLE_ENUM_NAME_VERSION "0.9.5"
+#define SIMPLE_ENUM_NAME_VERSION "1.0.0"
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 inline constexpr auto simple_enum_name_version{SIMPLE_ENUM_NAME_VERSION};
-
-#ifndef SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
-#define SIMPLE_ENUM_CUSTOM_UNBOUNDED_RANGE
-inline constexpr auto default_unbounded_upper_range = 10;
-#endif
-
-template<typename type>
-concept enum_concept = std::is_enum_v<type>;
-
-namespace concepts
-  {
-  template<typename T>
-  concept strong_enum = enum_concept<T> && !std::convertible_to<T, std::underlying_type_t<T>>;
-  }
 
 /**
  * @brief Struct template designed for user specialization to provide enumeration bounds information.
@@ -54,9 +42,17 @@ struct info
   {
   };
 
+/**
+ * @brief The result of adl_enum_bounds: the bounds of the enumeration and, for an enumeration of error codes, the name
+ * of its error category.
+ *
+ * An empty category_name means that the name comes from the name of the type. The text is only read at compile time and
+ * does not need a terminating zero.
+ */
 template<typename enumeration>
 struct adl_info
   {
+  std::string_view category_name;
   enumeration first;
   enumeration last;
   bool error_code_enum = false;
@@ -65,7 +61,10 @@ struct adl_info
 
   constexpr adl_info(enumeration f, enumeration l) noexcept : first{f}, last{l}, error_code_enum{false} {}
 
-  constexpr adl_info(enumeration f, enumeration l, bool is_error_code_enum) noexcept :
+  constexpr adl_info(
+    enumeration f, enumeration l, bool is_error_code_enum, std::string_view name [[clang::lifetimebound]] = {}
+  ) noexcept :
+      category_name{name},
       first{f},
       last{l},
       error_code_enum{is_error_code_enum}
@@ -111,43 +110,5 @@ namespace detail
   template<typename Enum>
   constexpr auto to_underlying(Enum e) noexcept -> std::underlying_type_t<Enum>
     { return static_cast<std::underlying_type_t<Enum>>(e); }
-
-  template<typename enumeration>
-  concept has_valid_adl_enum_bounds = requires(enumeration e) {
-    { adl_enum_bounds(e) } -> std::same_as<adl_info<enumeration>>;
-  };
-
-  template<typename T>
-  concept lower_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-      { T::first } -> std::convertible_to<T>;
-  };
-  template<typename T>
-  concept upper_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-      { T::last } -> std::convertible_to<T>;
-  };
-
-  template<typename T>
-  concept internaly_bounded_enum = requires(T e) {
-    requires enum_concept<T>;
-    requires lower_bounded_enum<T>;
-    requires upper_bounded_enum<T>;
-    requires(simple_enum::detail::to_underlying(T::last) >= simple_enum::detail::to_underlying(T::first));
-  };
-  // clang-format off
-  template<typename enumeration>
-  concept has_info_specialization = requires {
-    { info<enumeration>::first } -> std::convertible_to<decltype(info<enumeration>::last)>;
-    { info<enumeration>::last } -> std::convertible_to<decltype(info<enumeration>::first)>;
-
-    requires info<enumeration>::first <= info<enumeration>::last;
-    };
-
-  // clang-format on
   }  // namespace detail
-
-template<typename enumeration>
-concept bounded_enum = detail::has_valid_adl_enum_bounds<enumeration> || detail::has_info_specialization<enumeration>
-                       || detail::internaly_bounded_enum<enumeration>;
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0

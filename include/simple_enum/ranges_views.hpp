@@ -4,10 +4,14 @@
 #pragma once
 
 #include <simple_enum/simple_enum.hpp>
+#include <simple_enum/detail/enum_position.hpp>
+#include <compare>
 #include <iterator>
 #include <ranges>
+#include <utility>
+#include <type_traits>
 
-namespace simple_enum::inline v0_9::detail
+namespace simple_enum::inline v1_0::detail
   {
 template<bounded_enum enumeration>
 class enum_view_iterator
@@ -21,20 +25,26 @@ public:
   using reference = enumeration;
 
 private:
-  enumeration current_{};
+  // the state past_the_end_ costs memory and a comparison, so only an enumeration that needs it has it
+  using position_t = std::conditional_t<
+    concepts::last_without_successor<enumeration>,
+    enum_position_past_the_end_t<enumeration>,
+    enum_position_t<enumeration>>;
+
+  position_t position_{};
 
 public:
   constexpr enum_view_iterator() noexcept = default;
 
-  constexpr explicit enum_view_iterator(enumeration current) noexcept : current_(current) {}
+  constexpr explicit enum_view_iterator(enumeration current) noexcept : position_{current} {}
 
-  constexpr auto operator*() const noexcept -> reference { return current_; }
+  constexpr auto operator*() const noexcept -> reference { return position_.current_; }
 
-  constexpr auto operator->() const noexcept [[clang::lifetimebound]] -> pointer { return &current_; }
+  constexpr auto operator->() const noexcept [[clang::lifetimebound]] -> pointer { return &position_.current_; }
 
   constexpr auto operator++() noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
-    current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) + 1);
+    position_.next();
     return *this;
     }
 
@@ -47,7 +57,7 @@ public:
 
   constexpr auto operator--() noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
-    current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) - 1);
+    position_.previous();
     return *this;
     }
 
@@ -60,13 +70,13 @@ public:
 
   constexpr auto operator+=(difference_type n) noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
-    current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) + n);
+    position_.advance(n);
     return *this;
     }
 
   constexpr auto operator-=(difference_type n) noexcept [[clang::lifetimebound]] -> enum_view_iterator &
     {
-    current_ = static_cast<enumeration>(simple_enum::detail::to_underlying(current_) - n);
+    position_.advance(-n);
     return *this;
     }
 
@@ -83,55 +93,60 @@ public:
     { return it -= n; }
 
   constexpr auto operator-(enum_view_iterator const & other) const noexcept -> difference_type
-    { return simple_enum::detail::to_underlying(current_) - simple_enum::detail::to_underlying(other.current_); }
+    { return position_.distance_from(other.position_); }
 
   constexpr auto operator[](difference_type n) const noexcept -> reference { return *(*this + n); }
 
-  constexpr auto operator<(enum_view_iterator const & other) const noexcept -> bool
-    { return simple_enum::detail::to_underlying(current_) < simple_enum::detail::to_underlying(other.current_); }
-
-  constexpr auto operator>(enum_view_iterator const & other) const noexcept -> bool
-    { return simple_enum::detail::to_underlying(current_) > simple_enum::detail::to_underlying(other.current_); }
-
-  constexpr auto operator<=(enum_view_iterator const & other) const noexcept -> bool
-    { return simple_enum::detail::to_underlying(current_) <= simple_enum::detail::to_underlying(other.current_); }
-
-  constexpr auto operator>=(enum_view_iterator const & other) const noexcept -> bool
-    { return simple_enum::detail::to_underlying(current_) >= simple_enum::detail::to_underlying(other.current_); }
+  constexpr auto operator<=>(enum_view_iterator const & other) const noexcept -> std::strong_ordering
+    { return position_ <=> other.position_; }
 
   constexpr auto operator==(enum_view_iterator const & other) const noexcept -> bool = default;
   };
-  }  // namespace simple_enum::inline v0_9::detail
+  }  // namespace simple_enum::inline v1_0::detail
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 
-template<enum_concept enumeration>
+/// The values from first to last that are inside of the bounds of the enumeration; empty when there are none or when
+/// last is before first.
+template<bounded_enum enumeration>
 class enum_view : public std::ranges::view_interface<enum_view<enumeration>>
   {
-  static_assert(std::is_enum_v<enumeration>, "enumeration must be an enum type");
-
 public:
-  using iterator = detail::enum_view_iterator<enumeration>;
+  // the values are stored and changed, so without const
+  using value_type = std::remove_const_t<enumeration>;
+  using iterator = detail::enum_view_iterator<value_type>;
 
 private:
-  enumeration first_;
-  enumeration last_;
+  using info_type = detail::enum_base_info_t<value_type>;
+
+  value_type first_;
+  value_type last_;
+
+  [[nodiscard]]
+  static constexpr auto is_less(enumeration left, enumeration right) noexcept -> bool
+    { return std::to_underlying(left) < std::to_underlying(right); }
 
 public:
-  constexpr enum_view() noexcept
-    requires bounded_enum<enumeration>
-      : first_(detail::enum_base_info_t<enumeration>::first()), last_(detail::enum_base_info_t<enumeration>::last())
+  constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
 
+  constexpr enum_view(enumeration first, enumeration last) noexcept :
+      first_{is_less(first, info_type::first()) ? info_type::first() : first},
+      last_{is_less(info_type::last(), last) ? info_type::last() : last}
     {
     }
-
-  constexpr enum_view(enumeration first, enumeration last) noexcept : first_(first), last_(last) {}
 
   constexpr auto begin() const noexcept -> iterator { return iterator(first_); }
 
   constexpr auto end() const noexcept -> iterator
-    { return iterator(static_cast<enumeration>(simple_enum::detail::to_underlying(last_) + 1)); }
+    {
+    if(is_less(last_, first_))
+      return begin();
+
+    iterator it{last_};
+    ++it;
+    return it;
+    }
   };
 
 template<typename enumeration>
@@ -192,7 +207,7 @@ template<typename enumeration>
 constexpr auto end(enum_view<enumeration> const & v) -> typename enum_view<enumeration>::iterator
   { return v.end(); }
 
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0
 
 namespace std::ranges
   {

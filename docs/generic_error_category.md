@@ -30,7 +30,7 @@ enum class function_error
 
 ## Simplified modern adl way using only adl_enum_bounds
 
-Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass last argument as true declaring it as error enum:
+Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities and pass `true` as the third argument declaring it as error enum:
 
 ```cpp
 consteval auto adl_enum_bounds(function_error) 
@@ -40,6 +40,23 @@ consteval auto adl_enum_bounds(function_error)
   }
 }  // namespace custom_error_example
 ```
+
+### Name of the category
+
+An optional fourth argument of `adl_info` is the name of the error category:
+
+```cpp
+  return simple_enum::adl_info{failed_other_reason, unhandled_exaption, true, "my.category"};
+```
+
+The name comes from the first of these sources:
+
+1. `category_name` in a specialization of `std::is_error_code_enum` (see below),
+2. the fourth argument of `adl_info`, when it is not empty,
+3. the name of the enumeration in Camel Space Case, here `Function Error`.
+
+The library copies the text at compile time, so the `std::string_view` does not need a terminating zero.
+
 ## Alternative old way with separate adl_decl_error_code or by specializing std::is_error_code_enum
 
 Following the declaration, define the bounds for your custom enum using the `adl_enum_bounds` function, ensuring the enum is compatible with the `simple_enum` library's functionalities:
@@ -98,6 +115,10 @@ To ensure there's only a single instantiation of the error category, include the
 
 template class simple_enum::generic_error_category<function_error>;
 ```
+
+## Exceptions
+
+`make_error_code`, `make_unexpected_ec` and `generic_error_category::instance()` are `noexcept`.
 
 ## Using the Custom Error Category
 

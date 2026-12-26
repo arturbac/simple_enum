@@ -5,6 +5,38 @@
 - [Defining enumeration bounds in-class](#defining-enumeration-bounds-in-class)
 - [Full example](#full-example)
 
+# Bounds are required
+
+Everything that uses the range of an enumeration (`enum_name`, `enum_cast`, `enum_index`, `enum_size_v`, access by index,
+`enum_view`, `enum_bitfield_t`) accepts only an enumeration with both bounds; there is no default range. An enumeration
+without bounds, with only one of `first` and `last`, with a misspelled name of `adl_enum_bounds`, with another result of
+this function, with bounds of another type or with `first > last` does not compile. The message of the compiler names the concept `bounded_enum` and the ways to satisfy
+it:
+
+```
+note: because 'state_e' does not satisfy 'bounded_enum'
+note: because 'state_e' does not satisfy 'has_valid_adl_enum_bounds'
+```
+
+One valid declaration is enough: a wrong one is not reported when the bounds are also declared in another of the three
+ways.
+
+An enumerator right after the last bound is an error too, for example the number of values or a forgotten value:
+
+```cpp
+enum class state_e { idle, busy, count };
+consteval auto adl_enum_bounds(state_e) { return simple_enum::adl_info{state_e::idle, state_e::busy}; }
+```
+
+```
+error: static assertion failed: an enumerator stands right after the last bound of the enumeration: correct the last
+bound or remove the enumerator, enum_size_v gives the number of values
+```
+
+The library checks only this one value. An enumerator before the first bound or behind a gap after the last one is
+allowed and has an empty name.
+`enumeration_name_v`, the name of the type itself, needs no bounds.
+
 # Priority order of bounds definition evaluation in `simple_enum`
 
 - ADL `adl_enum_bounds` declaration
@@ -28,6 +60,7 @@ constexpr auto adl_enum_bounds(enumeration) -> simple_enum::adl_info<enumeration
 ```
 
 - **Expected Return**: An instance of `adl_info<enumeration>` constructed with the first and last bounds of the enumeration. enumeration function argument should be ignored and used only to enable (ADL) lookup.
+- **Error codes**: the optional third argument `true` declares an enumeration of error codes, the optional fourth one is the name of its error category; see [`generic_error_category`](generic_error_category.md).
 
 ## Template Deduction Guide
 

@@ -5,6 +5,11 @@
 #include <simple_enum/enum_bitfield.h>
 #endif
 #include "simple_enum_tests.hpp"
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <memory>
+#include <new>
 #include <vector>
 
 using simple_enum::detail::enum_mask_v;
@@ -33,6 +38,11 @@ enum struct large_enum_t {
     first = v0, last = v39
 };
 
+// before_first and far are enumerators outside of the bounds, they have no bit
+enum struct with_outside_e : uint8_t { before_first, v0, v1, v2, far = 8 };
+consteval auto adl_enum_bounds(with_outside_e) { return simple_enum::adl_info{with_outside_e::v0, with_outside_e::v2}; }
+
+static_assert( enum_mask_v<with_outside_e> == 0b111);
 static_assert( enum_mask_v<color_t> == 0b1111);
 static_assert( enum_mask_v<permission_t> == 0b1000000010001);
 static_assert( enum_mask_v<large_enum_t> == 0b11111101'11111111'11111111'11011111'11111111
@@ -124,6 +134,77 @@ int main()
       expect(hole_only.empty());
       expect(hole_only == medium_bitfield_t{});
       expect(hole_only.begin() == hole_only.end());
+    };
+
+    "write_outside_of_the_bounds"_test = []
+    {
+      using enum with_outside_e;
+      for(with_outside_e const outside: {before_first, far})
+        {
+        enum_bitfield_t<with_outside_e> bits{v1};
+        bits[outside] = true;
+        expect(bits == enum_bitfield_t{v1}) << "setting a value without a bit changed the bits to" << int(bits.bits_);
+        bits.at(outside) = false;
+        expect(bits == enum_bitfield_t{v1}) << "clearing a value without a bit changed the bits to" << int(bits.bits_);
+        bits.set_values(outside, v2);
+        expect(bits == enum_bitfield_t{v1, v2}) << "expected the bits of v1 and v2, got" << int(bits.bits_);
+        expect(enum_bitfield_t{outside}.empty()) << "a bitfield of a value without a bit is not empty";
+        }
+    };
+
+    "write_to_a_hole"_test = []
+    {
+      using enum medium_enum_t;
+      // 7 is inside of the bounds and has no enumerator
+      constexpr auto hole{static_cast<medium_enum_t>(7)};
+      enum_bitfield_t<medium_enum_t> bits{v1};
+      bits[hole] = true;
+      expect(bits == enum_bitfield_t{v1}) << "setting a hole changed the bits to" << int(bits.bits_);
+      expect(not(bits != enum_bitfield_t{v1})) << "a hole makes equal bitfields different";
+      expect(not bits[hole] and not bits.at(hole)) << "a hole is set";
+      expect(std::ranges::distance(bits.begin(), bits.end()) == 1) << "the iterator returns a hole";
+      bits.at(hole) = false;
+      expect(bits == enum_bitfield_t{v1}) << "clearing a hole changed the bits to" << int(bits.bits_);
+      bits.set_values(hole, v3);
+      expect(bits == enum_bitfield_t{v1, v3}) << "expected the bits of v1 and v3, got" << int(bits.bits_);
+      expect(enum_bitfield_t{hole}.empty()) << "a bitfield of a hole is not empty";
+      expect(enum_bitfield_t{v0, v1, hole, v3, v4, v5, v6, v7, v8} == enum_bitfield_t<medium_enum_t>::full_mask())
+        << "all values with a hole differ from the full mask";
+    };
+
+    "unused_bits_are_zero"_test = []
+    {
+      using enum medium_enum_t;
+      using bitfield_t = enum_bitfield_t<medium_enum_t>;
+      constexpr auto mask{bitfield_t::bits_mask};
+      constexpr auto hole{static_cast<medium_enum_t>(7)};
+      bitfield_t const garbage{uint16_t(0xffffu)};
+      bitfield_t const with_hole{v0, hole};
+      expect((garbage.bits_ & ~mask) == 0) << "construction from a number";
+      expect((bitfield_t{simple_enum::enum_bitfield_full_e{}}.bits_ & ~mask) == 0) << "construction with all values";
+      expect(((~bitfield_t{}).bits_ & ~mask) == 0 and ~bitfield_t{} == garbage) << "operator ~";
+      expect(((garbage | with_hole).bits_ & ~mask) == 0) << "operator |";
+      expect(((garbage & with_hole).bits_ & ~mask) == 0) << "operator &";
+      expect(((garbage ^ with_hole).bits_ & ~mask) == 0) << "operator ^";
+
+      // the default initialization in memory with garbage
+      alignas(bitfield_t) std::array<std::byte, sizeof(bitfield_t)> memory{};
+      std::ranges::fill(memory, std::byte{0xff});
+      auto * const made{::new(static_cast<void *>(memory.data())) bitfield_t};
+      expect(*made == bitfield_t{} and not(*made != bitfield_t{})) << "garbage in a new bitfield" << int(made->bits_);
+      std::destroy_at(made);
+    };
+
+    "read_outside_of_the_bounds"_test = []
+    {
+      using enum with_outside_e;
+      auto const all{enum_bitfield_t<with_outside_e>::full_mask()};
+      for(with_outside_e const outside: {before_first, far})
+        {
+        expect(not all[outside]) << "a value without a bit is set in the full mask:" << static_cast<int>(outside);
+        expect(not all.at(outside)) << "a value without a bit is set in the full mask:" << static_cast<int>(outside);
+        }
+      expect(all[v0] and all[v1] and all[v2]) << "the full mask lacks a value inside of the bounds";
     };
 
     "iterator_arrow"_test = []

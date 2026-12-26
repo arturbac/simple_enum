@@ -6,10 +6,11 @@
 #include <iostream>
 #include <cstddef>      // for std::size_t
 #include <type_traits>  // for std::is_same
+#include <simple_enum/detail/lifetime.hpp>
 #include <simple_enum/detail/stralgo_inplace.hpp>
 #include <algorithm>
 
-namespace simple_enum::inline v0_9
+namespace simple_enum::inline v1_0
   {
 namespace concepts
   {
@@ -29,7 +30,10 @@ struct basic_fixed_string
 
   constexpr CharT const * data() const noexcept [[clang::lifetimebound]] { return str; }
 
-  constexpr auto view() const noexcept [[clang::lifetimebound]] { return std::basic_string_view{data(), size()}; }
+  constexpr auto view() const noexcept [[clang::lifetimebound]] -> std::basic_string_view<CharT>
+    {
+    return detail::tied_to(*this, std::basic_string_view<CharT>{data(), size()});
+    }
 
   constexpr operator std::basic_string_view<CharT>() const noexcept [[clang::lifetimebound]] { return view(); }
 
@@ -122,4 +126,4 @@ constexpr auto to_camel_case(std::basic_string_view<CharT> input) -> std::basic_
   std::ranges::transform(input, std::back_inserter(result), camel_case_character);
   return result;
   }
-  }  // namespace simple_enum::inline v0_9
+  }  // namespace simple_enum::inline v1_0

@@ -104,10 +104,6 @@ set_target_properties(
              CXX_EXTENSIONS OFF
              CXX_SCAN_FOR_MODULES ${SIMPLE_ENUM_ENABLE_MODULE})
 
-if(SIMPLE_ENUM_OPT_IN_STATIC_ASSERTS)
-  target_compile_definitions(simple_enum INTERFACE SIMPLE_ENUM_OPT_IN_STATIC_ASSERTS=1)
-endif()
-
 install(
   TARGETS simple_enum
   EXPORT simple_enum_targets
@@ -141,7 +137,7 @@ if(SIMPLE_ENUM_EXPORT_CMAKE_TARGETS)
     EXPORT simple_enum_targets
     FILE simple_enumTargets.cmake
     NAMESPACE simple_enum::
-    DESTINATION lib/cmake/simple_enum)
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/simple_enum)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL AND SIMPLE_ENUM_ENABLE_TESTS)

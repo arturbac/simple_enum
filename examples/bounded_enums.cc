@@ -18,15 +18,6 @@ enum struct enum_bounded
   last = v3
   };
 
-enum struct enum_upper_bounded
-  {
-  v0,
-  v1,
-  v2,
-  v3,
-  last = v3
-  };
-
 static void simple_in_enum_bounds()
   {
   // can be evaluated at compile time
@@ -37,11 +28,6 @@ static void simple_in_enum_bounds()
   // enum_bounded has definitions for first and last so compile time is limited to processing meta info for declared
   // range only
   std::cout << "enum_bounded " << simple_enum::enum_name(x0) << "\n";
-
-  // enum_upper_bounded has definitions for last so compile time is limited to processing meta info for range
-  // [0..last] range only for upper bounded enum may be sparse enum used with not present first elements including 0
-  auto x1{enum_upper_bounded::v2};
-  std::cout << "enum_upper_bounded " << simple_enum::enum_name(x1) << "\n";
   }
 
 // lets see example for std::memory_order externally declaring boundary using adl
@@ -102,7 +88,6 @@ int main()
 
 /*
 enum_bounded v2
-enum_upper_bounded v2
 enum_externaly_bounded v1
 std::memory_order release
 */

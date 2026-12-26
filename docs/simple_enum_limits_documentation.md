@@ -14,7 +14,7 @@ The `limits` namespace offers templated function objects, `min` and `max`, aimed
 ```cpp
 #include <simple_enum/simple_enum.hpp>
 
-enum class ExampleEnum { FirstValue = 1, SecondValue, LastValue };
+enum class ExampleEnum { FirstValue = 1, SecondValue, LastValue, first = FirstValue, last = LastValue };
 
 constexpr ExampleEnum minValue = simple_enum::limits::min<ExampleEnum>();
 ```
@@ -28,7 +28,7 @@ constexpr ExampleEnum minValue = simple_enum::limits::min<ExampleEnum>();
 ```cpp
 #include <simple_enum/simple_enum.hpp>
 
-enum class ExampleEnum { FirstValue = 1, SecondValue, LastValue };
+enum class ExampleEnum { FirstValue = 1, SecondValue, LastValue, first = FirstValue, last = LastValue };
 
 constexpr ExampleEnum maxValue = simple_enum::limits::max<ExampleEnum>();
 ```

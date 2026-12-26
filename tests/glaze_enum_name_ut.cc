@@ -193,7 +193,7 @@ int main()
       [](complex_request_t const & params)
       {
         expect(eq(params.color, Color::Green));
-        expect(eq(params.color2, ColorUnbounded::Green));
+        expect(params.color2 == ColorUnbounded::Green) << "color2 is not Green";
         return complex_response_t{
           .color = Color::Red, .color2 = ColorUnbounded::Red, .enum_field = {}, .value = 13, .name = {}
         };
@@ -207,7 +207,7 @@ int main()
       [](glz::expected<complex_response_t, glz::rpc::error> value, glz::rpc::id_t /*id*/) -> void
       {
         expect(eq(value->color, Color::Red));
-        expect(eq(value->color2, ColorUnbounded::Red));
+        expect(value->color2 == ColorUnbounded::Red) << "color2 is not Red";
       }
     );
     // expect(false) << request_str;

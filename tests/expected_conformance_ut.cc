@@ -65,7 +65,7 @@ struct counted_t
   {
   int * living;
 
-  explicit counted_t(int & counter) noexcept : living{&counter} { ++*living; }
+  explicit counted_t(int & counter [[clang::lifetimebound]]) noexcept : living{&counter} { ++*living; }
 
   counted_t(counted_t const & other) : living{other.living} { ++*living; }
 
@@ -88,6 +88,22 @@ struct every_move_may_fail_t
   auto operator=(every_move_may_fail_t const &) -> every_move_may_fail_t & = default;
   auto operator=(every_move_may_fail_t &&) -> every_move_may_fail_t & = default;
   ~every_move_may_fail_t() = default;
+  };
+
+// The move fails when the object says so; it is told after the construction.
+struct move_fails_t
+  {
+  bool fails{};
+
+  move_fails_t() = default;
+
+  move_fails_t(move_fails_t const &) = default;
+
+  move_fails_t(move_fails_t && other) noexcept(false) : fails{other.fails} { fail_when(fails); }
+
+  auto operator=(move_fails_t const &) -> move_fails_t & = default;
+  auto operator=(move_fails_t &&) -> move_fails_t & = default;
+  ~move_fails_t() = default;
   };
 
 // The construction from a number does not fail, the assignment does.
@@ -141,6 +157,7 @@ using expected_conformance::copy_fails_t;
 using expected_conformance::counted_t;
 using expected_conformance::every_move_may_fail_t;
 using expected_conformance::from_list_t;
+using expected_conformance::move_fails_t;
 using expected_conformance::move_only_t;
 using expected_conformance::only_from_number_t;
 using expected_conformance::own_swap_t;
@@ -216,6 +233,36 @@ suite<"expected: exceptions reach the caller"> const exceptions_suite{
       expect(throws<std::bad_alloc>([&target, &source] { target = source; })) << "no exception";
       expect(fatal(not target.has_value())) << "the error is lost";
       expect(target.error() == 1_i) << "error" << target.error();
+    };
+
+    "a failed assignment of an error keeps the old value"_test = []
+    {
+      int living{};
+        {
+        expected<counted_t, move_fails_t> target{std::in_place, living};
+        unexpected<move_fails_t> source{move_fails_t{}};
+        source.error().fails = true;
+        expect(throws<std::bad_alloc>([&target, &source] { target = std::move(source); })) << "no exception";
+        expect(fatal(target.has_value())) << "the value is lost";
+        expect(target->living == &living) << "another value";
+        expect(living == 1_i) << "living values after the exception" << living;
+        }
+      expect(living == 0_i) << "living values" << living;
+    };
+
+    "a failed swap keeps the value and the error"_test = []
+    {
+      int living{};
+        {
+        expected<counted_t, move_fails_t> left{std::in_place, living};
+        expected<counted_t, move_fails_t> right{unexpect};
+        right.error().fails = true;
+        expect(throws<std::bad_alloc>([&left, &right] { left.swap(right); })) << "no exception";
+        expect(fatal(left.has_value() and not right.has_value())) << "the states changed";
+        expect(left->living == &living and right.error().fails) << "another value or error";
+        expect(living == 1_i) << "living values after the exception" << living;
+        }
+      expect(living == 0_i) << "living values" << living;
     };
 
     "assignment of an error that fails"_test = []

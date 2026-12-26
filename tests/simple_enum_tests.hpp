@@ -36,7 +36,7 @@ import simple_enum;
 #endif
 #include "enum_definitions.h"
 
-std::ostream & operator<<(std::ostream & os [[clang::lifetimebound]], simple_enum::enum_concept auto const & value)
+std::ostream & operator<<(std::ostream & os [[clang::lifetimebound]], simple_enum::bounded_enum auto const & value)
   {
   os << simple_enum::enum_name(value);
   return os;
