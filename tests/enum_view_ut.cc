@@ -142,6 +142,15 @@ enum unfixed_with_outside_e
 
 consteval auto adl_enum_bounds(unfixed_with_outside_e) { return simple_enum::adl_info{unfixed_v1, unfixed_v3}; }
 
+// the values are only 0 to 3, so the value before the only one inside of the bounds does not exist
+enum unfixed_single_e
+  {
+  unfixed_single_0,
+  unfixed_single_2 = 2
+  };
+
+consteval auto adl_enum_bounds(unfixed_single_e) { return simple_enum::adl_info{unfixed_single_0, unfixed_single_0}; }
+
 enum struct unbounded_e : bool
   {
   no,
@@ -324,6 +333,9 @@ static_assert(begin_is_end(unfixed_far, unfixed_far));
 static_assert(begin_is_end(bool_e::yes, bool_e::no));
 static_assert(begin_is_end(byte_e::v255, byte_e::v0));
 static_assert(begin_is_end(signed_byte_e::largest, signed_byte_e::lowest));
+// end() compares: without an underlying type and with one value inside of the bounds
+static_assert(begin_is_end(unfixed_single_2, unfixed_single_2));
+static_assert(ranges::equal(simple_enum::enum_view<unfixed_single_e>{}, std::array{unfixed_single_0}));
 
 // An empty view from the value right after the last bound: that value has no name, so only a cast makes it.
 inline constexpr simple_enum::enum_view after_last_view{static_cast<unfixed_with_outside_e>(5), unfixed_far};

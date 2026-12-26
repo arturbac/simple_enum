@@ -127,6 +127,11 @@ private:
   static constexpr auto is_less(enumeration left, enumeration right) noexcept -> bool
     { return std::to_underlying(left) < std::to_underlying(right); }
 
+  // without an underlying type the value before the only one may be outside of the range of the enumeration
+  static constexpr bool end_compares{
+    not concepts::fixed_underlying_type<value_type> and info_type::first() == info_type::last()
+  };
+
 public:
   constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
 
@@ -135,13 +140,16 @@ public:
       first_{is_less(first, info_type::first()) ? info_type::first() : first},
       last_{is_less(info_type::last(), last) ? info_type::last() : last}
     {
-    if(is_less(last_, first_))
+    if constexpr(not end_compares)
       {
-      // ++ from the last value sets the end flag instead of going to first_, so first_ moves to the last value
-      if constexpr(concepts::last_without_successor<value_type>)
-        if(is_less(info_type::last(), first_))
-          first_ = info_type::last();
-      last_ = detail::shifted(first_, -1);
+      if(is_less(last_, first_))
+        {
+        // ++ from the last value sets the end flag instead of going to first_, so first_ moves to the last value
+        if constexpr(concepts::last_without_successor<value_type>)
+          if(is_less(info_type::last(), first_))
+            first_ = info_type::last();
+        last_ = detail::shifted(first_, -1);
+        }
       }
     }
 
@@ -149,6 +157,10 @@ public:
 
   constexpr auto end() const noexcept -> iterator
     {
+    if constexpr(end_compares)
+      if(is_less(last_, first_))
+        return begin();
+
     iterator it{last_};
     ++it;
     return it;
