@@ -316,7 +316,7 @@ consteval auto adl_enum_bounds(named_at_run_time)
   return simple_enum::adl_info{failed, unknown, true};
   }
 
-inline std::string_view run_time_name{"run time"};
+inline std::string_view const run_time_name{"run time"};
 
 inline auto adl_error_category_name(named_at_run_time) -> std::string_view { return run_time_name; }
 

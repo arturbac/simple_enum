@@ -129,10 +129,17 @@ private:
 
   // without an underlying type the value before the only one may be outside of the range of the enumeration; 0 is
   // inside of the range of every such enumeration, so the value before one that is greater than 0 is inside too
-  static constexpr bool end_compares{
-    not concepts::fixed_underlying_type<value_type> and info_type::first() == info_type::last()
-    and std::to_underlying(info_type::first()) <= 0
-  };
+  // the comparison stands only for a type without an underlying type, which is never bool
+  [[nodiscard]]
+  static consteval auto needs_end_comparison() noexcept -> bool
+    {
+    if constexpr(concepts::fixed_underlying_type<value_type>)
+      return false;
+    else
+      return info_type::first() == info_type::last() and std::to_underlying(info_type::first()) <= 0;
+    }
+
+  static constexpr bool end_compares{needs_end_comparison()};
 
 public:
   constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
