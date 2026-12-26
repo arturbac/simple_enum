@@ -130,19 +130,25 @@ private:
 public:
   constexpr enum_view() noexcept : first_{info_type::first()}, last_{info_type::last()} {}
 
+  /// An empty view is stored as last_ = first_ - 1, so end() is begin() without a comparison.
   constexpr enum_view(enumeration first, enumeration last) noexcept :
       first_{is_less(first, info_type::first()) ? info_type::first() : first},
       last_{is_less(info_type::last(), last) ? info_type::last() : last}
     {
+    if(is_less(last_, first_))
+      {
+      // ++ from the last value sets the end flag instead of going to first_, so first_ moves to the last value
+      if constexpr(concepts::last_without_successor<value_type>)
+        if(is_less(info_type::last(), first_))
+          first_ = info_type::last();
+      last_ = detail::shifted(first_, -1);
+      }
     }
 
   constexpr auto begin() const noexcept -> iterator { return iterator(first_); }
 
   constexpr auto end() const noexcept -> iterator
     {
-    if(is_less(last_, first_))
-      return begin();
-
     iterator it{last_};
     ++it;
     return it;

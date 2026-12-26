@@ -301,6 +301,30 @@ static_assert(ranges::size(simple_enum::enum_view{with_outside_e::v1, with_outsi
 static_assert(ranges::size(simple_enum::enum_view{unfixed_v1, unfixed_far}) == 3);
 static_assert(ranges::empty(simple_enum::enum_view{unfixed_far, unfixed_far}));
 
+/// The constructor stores an empty view so that end() without a comparison is begin().
+template<typename enumeration>
+[[nodiscard]]
+consteval auto begin_is_end(enumeration first, enumeration last) -> bool
+  {
+  simple_enum::enum_view<enumeration> const view{first, last};
+  return view.begin() == view.end();
+  }
+
+// the position with the value only
+static_assert(begin_is_end(with_outside_e::v3, with_outside_e::v1));
+static_assert(begin_is_end(with_outside_e::far, with_outside_e::below));
+static_assert(begin_is_end(with_outside_e::below, with_outside_e::below));
+static_assert(begin_is_end(with_outside_e::far, with_outside_e::far));
+static_assert(begin_is_end(bool_first_only_e{true}, bool_first_only_e::no));
+// the position with the end flag
+static_assert(begin_is_end(unfixed_v3, unfixed_v1));
+static_assert(begin_is_end(unfixed_far, unfixed_below));
+static_assert(begin_is_end(unfixed_below, unfixed_below));
+static_assert(begin_is_end(unfixed_far, unfixed_far));
+static_assert(begin_is_end(bool_e::yes, bool_e::no));
+static_assert(begin_is_end(byte_e::v255, byte_e::v0));
+static_assert(begin_is_end(signed_byte_e::largest, signed_byte_e::lowest));
+
 // An empty view from the value right after the last bound: that value has no name, so only a cast makes it.
 inline constexpr simple_enum::enum_view after_last_view{static_cast<unfixed_with_outside_e>(5), unfixed_far};
 static_assert(ranges::empty(after_last_view));
