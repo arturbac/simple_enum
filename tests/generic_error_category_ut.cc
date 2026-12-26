@@ -453,13 +453,13 @@ suite category_name_tests = []
   "empty name from adl_error_category_name"_test
     = [] { expect(eq("Empty Name"sv, category_name_of<empty_name>())) << "an empty name gives the name of the type"; };
 
-  "name from adl_error_category_name with adl_decl_error_code"_test = []
+  "name from adl_error_category_name with adl_decl_error_code"_test = [] -> void
   {
     expect(eq("by.function"sv, category_name_of<declared_by_function>()))
       << "the name comes from the function also when adl_decl_error_code marks the error codes";
   };
 
-  "name from adl_error_category_name with a specialization without category_name"_test = []
+  "name from adl_error_category_name with a specialization without category_name"_test = [] -> void
   {
     expect(eq("from.function"sv, category_name_of<specialized_without_name>()))
       << "a specialization without category_name leaves the name to the function";
