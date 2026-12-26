@@ -172,6 +172,28 @@ namespace detail
     return result;
     }
 
+  /// Has the value printed by the compiler an enumerator. A value without one is a cast number: (type)3.
+  /// Clang prints also (anonymous namespace)::type::name, so there the end of the text tells it. Going through the
+  /// whole text of every such value would take a noticeable part of the time of compilation.
+  [[nodiscard]]
+  constexpr auto is_enumerator_text(char const * text) noexcept -> bool
+    {
+#ifdef __clang__
+#pragma clang unsafe_buffer_usage begin
+    if(*text != '(') [[likely]]
+      return true;
+
+    // the last character is end_of_enumeration_name
+    char const * last{text + __builtin_strlen(text) - 2};
+    while(*last >= '0' and *last <= '9')
+      --last;
+    return *last != ')' and *last != '-';
+#pragma clang unsafe_buffer_usage end
+#else
+    return *text != '(';
+#endif
+    }
+
   template<auto enumeration>
   constexpr auto first_pass(meta_name & res) noexcept
     {
@@ -180,7 +202,7 @@ namespace detail
 #endif
     char const * const func{se::f<enumeration>()};
     char const * end_of_name{func + se::initial_offset};
-    res.is_valid = *(end_of_name + 1) != '(';
+    res.is_valid = is_enumerator_text(end_of_name + 1);
 
     char const * last_colon{end_of_name};
 
@@ -222,7 +244,7 @@ namespace detail
 #pragma clang unsafe_buffer_usage begin
 #endif
     char const * const func{se::f<enumeration>()};
-    res.is_valid = *(func + se::initial_offset + 1) != '(';
+    res.is_valid = is_enumerator_text(func + se::initial_offset + 1);
     char const * end_of_name{func + enum_beg};
     char const * enumeration_name{end_of_name};
     if(res.is_valid)
@@ -262,7 +284,7 @@ namespace detail
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage begin
 #endif
-    return *(se::f<enumeration>() + se::initial_offset + 1) != '(';
+    return is_enumerator_text(se::f<enumeration>() + se::initial_offset + 1);
 #ifdef __clang__
 #pragma clang unsafe_buffer_usage end
 #endif
