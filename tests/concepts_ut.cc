@@ -3,9 +3,9 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #ifndef SIMPLE_ENUM_CXX_MODULE
 // first, so that the header is checked without any other one before it
-#include <simple_enum/concepts.hpp>
+#include <simple_enum/concepts/last_without_successor.hpp>
 
-// concepts.hpp is the only header so far: a concept may not be false because another header is missing
+// the header of the concept is the only one so far: a concept may not be false because another header is missing
 namespace concepts_alone
   {
 enum struct full_e : bool
@@ -26,6 +26,8 @@ enum struct part_e : bool
 static_assert(simple_enum::concepts::last_without_successor<full_e>);
 static_assert(not simple_enum::concepts::last_without_successor<part_e>);
   }  // namespace concepts_alone
+
+#include <simple_enum/concepts/enumerator_after_last.hpp>
 #endif
 #include "simple_enum_tests.hpp"
 #include <cstdint>
@@ -420,7 +422,7 @@ static_assert(simple_enum::limits::max<info_bounded_e const>() == info_bounded_e
 static_assert(simple_enum::limits::min<internally_bounded_e const>() == internally_bounded_e::v1);
 static_assert(simple_enum::limits::max<internally_bounded_e const>() == internally_bounded_e::v2);
 
-// the names used before the header concepts.hpp
+// the names also available in the namespaces simple_enum and simple_enum::detail
 static_assert(simple_enum::enum_concept<unbounded_e> and not simple_enum::enum_concept<int>);
 static_assert(simple_enum::bounded_enum<adl_bounded_e> and not simple_enum::bounded_enum<unbounded_e>);
 #ifndef SIMPLE_ENUM_CXX_MODULE

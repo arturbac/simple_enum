@@ -9,6 +9,7 @@ module;
 #include <simple_enum/std_format.hpp>
 #include <simple_enum/basic_fixed_string.hpp>
 #include <simple_enum/enum_bitfield.h>
+#include <simple_enum/concepts/enumerator_after_last.hpp>
 
 export module simple_enum;
 

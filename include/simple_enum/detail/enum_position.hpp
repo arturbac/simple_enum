@@ -4,6 +4,9 @@
 #pragma once
 
 #include <simple_enum/simple_enum.hpp>
+#include <simple_enum/concepts/bounded_enum.hpp>
+#include <simple_enum/concepts/enum_concept.hpp>
+#include <simple_enum/concepts/last_without_successor.hpp>
 #include <compare>
 #include <cstddef>
 #include <cstdint>

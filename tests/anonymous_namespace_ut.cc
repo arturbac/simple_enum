@@ -6,6 +6,7 @@
 #include <simple_enum/enum_cast.hpp>
 #include <simple_enum/enum_index.hpp>
 #include <simple_enum/simple_enum.hpp>
+#include <simple_enum/concepts/enumerator_after_last.hpp>
 #endif
 #include "simple_enum_tests.hpp"
 #include <cstdint>

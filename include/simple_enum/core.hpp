@@ -3,7 +3,16 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 
-#include <simple_enum/concepts.hpp>
+#include <simple_enum/concepts/adl_error_category_named.hpp>
+#include <simple_enum/concepts/bounded_enum.hpp>
+#include <simple_enum/concepts/enum_concept.hpp>
+#include <simple_enum/concepts/fixed_underlying_type.hpp>
+#include <simple_enum/concepts/has_info_specialization.hpp>
+#include <simple_enum/concepts/has_valid_adl_enum_bounds.hpp>
+#include <simple_enum/concepts/internaly_bounded_enum.hpp>
+#include <simple_enum/concepts/last_without_successor.hpp>
+#include <simple_enum/concepts/strong_enum.hpp>
+#include <simple_enum/concepts/value_of_enumeration.hpp>
 #include <concepts>
 #include <type_traits>
 

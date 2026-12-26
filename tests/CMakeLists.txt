@@ -46,6 +46,55 @@ add_ut_test(bounds_ut.cc)
 
 add_ut_test(concepts_ut.cc)
 
+# Every header of a concept compiles alone, as the first and only header of a translation unit, and its concept gives the
+# expected result for an enumeration declared there. The build of the object library is the test.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE)
+  set(concept_headers_alone
+      "enum_concept|enum_concept<alone_e> and not enum_concept<int>"
+      "strong_enum|strong_enum<alone_e>"
+      "has_valid_adl_enum_bounds|not has_valid_adl_enum_bounds<alone_e>"
+      "internaly_bounded_enum|internaly_bounded_enum<alone_e>"
+      "has_info_specialization|not has_info_specialization<alone_e>"
+      "bounded_enum|bounded_enum<alone_e> and not bounded_enum<int>"
+      "fixed_underlying_type|fixed_underlying_type<alone_e>"
+      "value_of_enumeration|value_of_enumeration<alone_e, 2>"
+      "last_without_successor|not last_without_successor<alone_e>"
+      "adl_error_category_named|not adl_error_category_named<alone_e>"
+      "enumerator_after_last|not enumerator_after_last<alone_e>"
+      "declared_error_code|not declared_error_code<alone_e>"
+      "error_enum|not error_enum<alone_e>")
+  set(concept_headers_alone_sources)
+  foreach(entry IN LISTS concept_headers_alone)
+    string(
+      REPLACE "|"
+              ";"
+              parts
+              "${entry}")
+    list(
+      GET
+      parts
+      0
+      concept_name)
+    list(
+      GET
+      parts
+      1
+      concept_check)
+    set(source "${CMAKE_CURRENT_BINARY_DIR}/concept_alone/${concept_name}.cc")
+    file(
+      CONFIGURE
+      OUTPUT
+      "${source}"
+      CONTENT
+      "#include <simple_enum/concepts/${concept_name}.hpp>\n\nnamespace concept_alone_${concept_name}\n  {\nenum struct alone_e : unsigned char\n  {\n  a,\n  b,\n  first = a,\n  last = b\n  };\n\nusing namespace simple_enum::concepts;\nstatic_assert(${concept_check});\n  }  // namespace concept_alone_${concept_name}\n"
+    )
+    list(APPEND concept_headers_alone_sources "${source}")
+  endforeach()
+  add_library(concept_headers_alone OBJECT ${concept_headers_alone_sources})
+  target_link_libraries(concept_headers_alone PRIVATE simple_enum::simple_enum)
+  add_test_warnings(concept_headers_alone)
+endif()
+
 add_ut_test(anonymous_namespace_ut.cc)
 
 add_ut_test(template_argument_ut.cc)
