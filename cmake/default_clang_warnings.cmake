@@ -5,5 +5,10 @@ set( clang_default_warnings
   -Wno-c++20-compat # 'consteval' specifier is incompatible with C++ standards before C++20
   -Wno-undefined-func-template
   -Wno-ctad-maybe-unsupported
-  -fsafe-buffer-usage-suggestions
   )
+# clang-cl takes options of the clang driver only through -clang:
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+  list(APPEND clang_default_warnings -clang:-fsafe-buffer-usage-suggestions)
+else()
+  list(APPEND clang_default_warnings -fsafe-buffer-usage-suggestions)
+endif()

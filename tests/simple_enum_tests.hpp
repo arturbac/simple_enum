@@ -9,6 +9,10 @@
 #pragma clang diagnostic ignored "-Wreserved-identifier"
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
 #pragma clang diagnostic ignored "-Wundef"
+// with clang-cl: inline variables of ut.hpp, and suggestions of lifetimebound of clang 23 for its functions
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#pragma clang diagnostic ignored "-Wunique-object-duplication"
+#pragma clang diagnostic ignored "-Wlifetime-safety-intra-tu-suggestions"
 #endif
 
 #include <boost/ut.hpp>
