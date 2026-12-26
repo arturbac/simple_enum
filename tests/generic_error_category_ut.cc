@@ -287,7 +287,8 @@ consteval auto adl_enum_bounds(named_not_error)
 
 consteval auto adl_error_category_name(named_not_error) -> std::string_view { return "not.error"; }
 
-// a name of another type than std::string_view is not taken
+// a name of another type than std::string_view is an error when the category is used
+// (compile_fail/category_name_wrong_type.cc)
 enum struct named_as_pointer : uint8_t
   {
   failed = 1,
@@ -301,6 +302,56 @@ consteval auto adl_enum_bounds(named_as_pointer)
   }
 
 consteval auto adl_error_category_name(named_as_pointer) -> char const * { return "pointer"; }
+
+// marked as an enumeration of error codes by adl_decl_error_code
+enum struct declared_by_function : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(declared_by_function)
+  {
+  using enum declared_by_function;
+  return simple_enum::adl_info{failed, unknown};
+  }
+
+consteval auto adl_decl_error_code(declared_by_function) -> bool { return true; }
+
+consteval auto adl_error_category_name(declared_by_function) -> std::string_view { return "by.function"; }
+
+// a specialization of std::is_error_code_enum without category_name
+enum struct specialized_without_name : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(specialized_without_name)
+  {
+  using enum specialized_without_name;
+  return simple_enum::adl_info{failed, unknown};
+  }
+
+consteval auto adl_error_category_name(specialized_without_name) -> std::string_view { return "from.function"; }
+
+// an enumeration without a scope is in the domain of the concept
+enum plain_error : uint8_t
+  {
+  plain_failed = 1,
+  plain_unknown
+  };
+
+consteval auto adl_enum_bounds(plain_error) { return simple_enum::adl_info{plain_failed, plain_unknown}; }
+
+consteval auto adl_error_category_name(plain_error) -> std::string_view { return "plain"; }
+
+// a type that is not an enumeration is outside of the domain
+struct not_enumeration
+  {
+  };
+
+consteval auto adl_error_category_name(not_enumeration) -> std::string_view { return "not.enumeration"; }
 
 // the specialization comes before adl_error_category_name
 enum struct named_twice : uint8_t
@@ -322,6 +373,11 @@ template<>
 struct std::is_error_code_enum<test_category_name::named_twice> : true_type
   {
   static constexpr std::string_view category_name{std::string_view{"from specialization and more"}.substr(0, 19)};
+  };
+
+template<>
+struct std::is_error_code_enum<test_category_name::specialized_without_name> : true_type
+  {
   };
 
 namespace test_category_name
@@ -350,6 +406,16 @@ static_assert(simple_enum::concepts::adl_error_category_named<named_twice>);
 static_assert(simple_enum::concepts::adl_error_category_named<named_not_error>);
 static_assert(not simple_enum::concepts::adl_error_category_named<empty_name>);
 static_assert(not simple_enum::concepts::adl_error_category_named<named_as_pointer>);
+static_assert(simple_enum::detail::adl_error_category_misdeclared<named_as_pointer>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_misdeclared<test_error_modern>);
+static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl const>);
+static_assert(simple_enum::concepts::adl_error_category_named<declared_by_function>);
+static_assert(simple_enum::concepts::adl_error_category_named<specialized_without_name>);
+static_assert(simple_enum::concepts::adl_error_category_named<plain_error>);
+static_assert(not simple_enum::concepts::adl_error_category_named<not_enumeration>);
+static_assert(simple_enum::concepts::error_enum<declared_by_function>);
+static_assert(simple_enum::concepts::error_enum<specialized_without_name>);
 static_assert(not simple_enum::concepts::adl_error_category_named<test_error_modern>);
 static_assert(not simple_enum::concepts::adl_error_category_named<int>);
 
@@ -385,10 +451,16 @@ suite category_name_tests = []
   "empty name from adl_error_category_name"_test
     = [] { expect(eq("Empty Name"sv, category_name_of<empty_name>())) << "an empty name gives the name of the type"; };
 
-  "name of another type than std::string_view"_test = []
+  "name from adl_error_category_name with adl_decl_error_code"_test = []
   {
-    expect(eq("Named As Pointer"sv, category_name_of<named_as_pointer>()))
-      << "a function that does not return std::string_view gives the name of the type";
+    expect(eq("by.function"sv, category_name_of<declared_by_function>()))
+      << "the name comes from the function also when adl_decl_error_code marks the error codes";
+  };
+
+  "name from adl_error_category_name with a specialization without category_name"_test = []
+  {
+    expect(eq("from.function"sv, category_name_of<specialized_without_name>()))
+      << "a specialization without category_name leaves the name to the function";
   };
 
   "specialization before adl_error_category_name"_test = []

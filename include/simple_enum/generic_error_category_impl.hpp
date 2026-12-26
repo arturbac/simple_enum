@@ -27,6 +27,13 @@ namespace simple_enum::inline v1_0
 
 namespace detail
   {
+  /// adl_error_category_name exists for the enumeration, but does not return std::string_view.
+  template<typename enumeration>
+  concept adl_error_category_misdeclared
+    = requires(enumeration e) { adl_error_category_name(e); } and not requires(enumeration e) {
+        { adl_error_category_name(e) } -> std::same_as<std::string_view>;
+      };
+
   // Define the concept error_category_name_specialized
   template<typename ErrorEnum>
   concept error_category_name_specialized = requires {
@@ -45,6 +52,11 @@ namespace detail
   template<concepts::error_enum ErrorEnum>
   consteval auto generic_error_category_name()
     {
+    static_assert(
+      not adl_error_category_misdeclared<ErrorEnum>,
+      "adl_error_category_name has to return std::string_view, for example "
+      "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
+    );
     if constexpr(error_category_name_specialized<ErrorEnum>)
       {
       constexpr std::string_view name{std::is_error_code_enum<ErrorEnum>::category_name};

@@ -68,7 +68,7 @@ To assist in the construction of `adl_info` instances, a template deduction guid
 
 ```cpp
 template<typename enumeration>
-adl_info(enumeration const &, enumeration const &) -> adl_info<enumeration>;
+adl_info(enumeration const &) -> adl_info<enumeration>;
 ```
 
 ## Usage Example

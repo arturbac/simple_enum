@@ -11,7 +11,7 @@ The header `simple_enum/concepts.hpp` holds the concepts for enumerations and th
 | `has_valid_adl_enum_bounds` | an enumeration whose `adl_enum_bounds` returns `adl_info` of the same enumeration where `first <= last` |
 | `has_info_specialization` | an enumeration with a specialization of `simple_enum::info` that holds values of the same enumeration where `first <= last` |
 | `internaly_bounded_enum` | an enumeration with the enumerators `first` and `last` where `first <= last` |
-| `adl_error_category_named` | an enumeration with the function `adl_error_category_name` that gives a name of the [error category](generic_error_category.md) |
+| `adl_error_category_named` | an enumeration with the function `adl_error_category_name` that returns `std::string_view` with a name that is not empty, the name of the [error category](generic_error_category.md) |
 | `enumerator_after_last` | an enumeration with bounds that has an enumerator right after the last bound; it needs `simple_enum/simple_enum.hpp` |
 | `fixed_underlying_type` | an enumeration with a given underlying type, also every `enum class` |
 | `value_of_enumeration` | an enumeration and a number that is one of its values, also without an enumerator; every number of the underlying type when the type is given, and with gcc also when it is not |

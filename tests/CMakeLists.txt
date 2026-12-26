@@ -94,6 +94,19 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
       -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/enumerator_after_last.cc)
   set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
                                                         "error: static assertion failed[^\n]*right after the last bound")
+
+  # A name of the error category of another type than std::string_view, or not known at compile time, stops it too.
+  foreach(case category_name_wrong_type category_name_not_constant)
+    add_test(
+      NAME ${case}
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc)
+  endforeach()
+  set_tests_properties(category_name_wrong_type PROPERTIES PASS_REGULAR_EXPRESSION
+                                                           "static assert[^\n]*adl_error_category_name has to return")
+  set_tests_properties(category_name_not_constant PROPERTIES PASS_REGULAR_EXPRESSION
+                                                             "category_name_not_constant\\.cc:[0-9]+:[0-9]+: (error|note)")
 endif()
 
 # An ignored result has to give a warning of the compiler with every C++ library.

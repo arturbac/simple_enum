@@ -43,18 +43,28 @@ consteval auto adl_enum_bounds(function_error)
 
 ### Name of the category
 
-The function `adl_error_category_name`, in the namespace of the enumeration, gives the name of the error category:
+The function `adl_error_category_name` gives the name of the error category:
 
 ```cpp
+namespace custom_error_example
+{
 consteval auto adl_error_category_name(function_error) -> std::string_view { return "my.category"; }
+}  // namespace custom_error_example
 ```
 
-The function only names the category; the enumeration is declared as one of error codes as before, with `adl_info{…, true}`
-or `adl_decl_error_code`. The name comes from the first of these sources:
+- Declare it in the namespace of the enumeration, next to `adl_enum_bounds`, in the same header, so that every use of the
+  category sees it. Argument-dependent lookup does not find a function in another namespace.
+- It returns `std::string_view` and is known at compile time (`consteval` or `constexpr`). Another type of the result, for
+  example `char const *` of `consteval auto … { return "my.category"; }`, or a function not known at compile time stops the
+  compilation with an error.
+- The function only names the category; the enumeration is declared as one of error codes as before, with
+  `adl_info{…, true}` or `adl_decl_error_code`.
+
+The name comes from the first of these sources:
 
 1. `category_name` in a specialization of `std::is_error_code_enum` (see below),
 2. `adl_error_category_name`, when the name is not empty,
-3. the name of the enumeration in Camel Space Case, here `Function Error`.
+3. the name of the enumeration in Camel Space Case; for `function_error` without the function it is `Function Error`.
 
 The library copies the text at compile time, so the `std::string_view` does not need a terminating zero.
 
