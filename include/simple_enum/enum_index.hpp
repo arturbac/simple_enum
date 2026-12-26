@@ -150,7 +150,7 @@ struct is_valid_enumeration_value_t
     {
     using enum_meta_info = detail::enum_meta_info_t<enum_type>;
     auto const requested_value{simple_enum::detail::to_underlying(value)};
-    if(requested_value >= enum_meta_info::first_index())
+    if(requested_value >= enum_meta_info::first_index() and requested_value <= enum_meta_info::last_index())
       return is_valid_enumeration_index_t<enum_type>{}(size_t(requested_value - enum_meta_info::first_index()));
     else
       return false;
