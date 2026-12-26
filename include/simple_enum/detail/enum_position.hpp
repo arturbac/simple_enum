@@ -83,6 +83,9 @@ struct enum_position_past_the_end_t
 
   constexpr void advance(std::ptrdiff_t n) noexcept
     {
+    // it + 0 == it also for an empty view that starts after the last bound, which the position below would move
+    if(n == 0)
+      return;
     std::ptrdiff_t const position{distance_between(first, current_) + std::ptrdiff_t(past_the_end_) + n};
     past_the_end_ = position - 1 == distance_between(first, last);
     current_ = past_the_end_ ? last : shifted(first, position);

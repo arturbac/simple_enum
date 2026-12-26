@@ -301,6 +301,12 @@ static_assert(ranges::size(simple_enum::enum_view{with_outside_e::v1, with_outsi
 static_assert(ranges::size(simple_enum::enum_view{unfixed_v1, unfixed_far}) == 3);
 static_assert(ranges::empty(simple_enum::enum_view{unfixed_far, unfixed_far}));
 
+// An empty view from the value right after the last bound: that value has no name, so only a cast makes it.
+inline constexpr simple_enum::enum_view after_last_view{static_cast<unfixed_with_outside_e>(5), unfixed_far};
+static_assert(ranges::empty(after_last_view));
+static_assert(after_last_view.begin() + 0 == after_last_view.begin());
+static_assert(after_last_view.begin() - 0 == after_last_view.begin());
+
 static_assert(not failure_of_part<bool_values>(0, 1) and not failure_of_part<bool_values>(1, 1));
 static_assert(not failure_of_part<unfixed_values>(1, 2) and not failure_of_part<unfixed_values>(1, 3));
 // all states of 256 values need more steps than a compiler allows: both ends here, all of them in main
