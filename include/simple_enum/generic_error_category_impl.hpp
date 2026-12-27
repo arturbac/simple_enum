@@ -42,6 +42,12 @@ namespace detail
   concept adl_error_category_takes_mutable_reference = requires(enumeration e) { adl_error_category_name(e); }
                                                        and not requires { adl_error_category_name(enumeration{}); };
 
+  /// adl_error_category_name takes the enumeration by a reference to an rvalue: it accepts the value enumeration{}, but
+  /// not a variable, so the concept adl_error_category_named does not take it and the name would be skipped silently.
+  template<typename enumeration>
+  concept adl_error_category_takes_rvalue_reference = requires { adl_error_category_name(enumeration{}); }
+                                                      and not requires(enumeration e) { adl_error_category_name(e); };
+
   /// adl_error_category_name returns std::string_view, but the name is not known at compile time. The name as a
   /// template argument makes the check false instead of an error, also when a specialization gives the name.
   template<typename enumeration>
@@ -68,7 +74,8 @@ namespace detail
   consteval auto generic_error_category_name()
     {
     static_assert(
-      not adl_error_category_takes_mutable_reference<ErrorEnum>,
+      not adl_error_category_takes_mutable_reference<ErrorEnum>
+        and not adl_error_category_takes_rvalue_reference<ErrorEnum>,
       "adl_error_category_name has to take the enumeration by value or by const &, for example "
       "consteval auto adl_error_category_name(my_error) -> std::string_view { return \"my.category\"; }"
     );

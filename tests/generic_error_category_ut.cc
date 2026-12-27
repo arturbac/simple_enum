@@ -258,6 +258,22 @@ consteval auto adl_enum_bounds(named_by_mutable_ref)
 
 consteval auto adl_error_category_name(named_by_mutable_ref &) -> std::string_view { return "by.mutable.ref"; }
 
+enum struct named_by_rvalue_ref : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_by_rvalue_ref)
+  {
+  using enum named_by_rvalue_ref;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+// The parameter && is the wrong declaration that the check of the name has to stop, so there is nothing to move.
+// NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
+consteval auto adl_error_category_name(named_by_rvalue_ref &&) -> std::string_view { return "by.rvalue.ref"; }
+
 enum struct named_by_const_ref : uint8_t
   {
   failed = 1,
@@ -465,6 +481,13 @@ static_assert(simple_enum::detail::adl_error_category_takes_mutable_reference<na
 static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_adl>);
 static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_const_ref>);
 static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<test_error_modern>);
+static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_rvalue_ref>);
+static_assert(simple_enum::detail::adl_error_category_takes_rvalue_reference<named_by_rvalue_ref>);
+static_assert(not simple_enum::detail::adl_error_category_takes_rvalue_reference<named_by_mutable_ref>);
+static_assert(not simple_enum::detail::adl_error_category_takes_rvalue_reference<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_takes_rvalue_reference<named_by_const_ref>);
+static_assert(not simple_enum::detail::adl_error_category_takes_rvalue_reference<test_error_modern>);
+static_assert(not simple_enum::concepts::adl_error_category_named<named_by_rvalue_ref>);
 static_assert(not simple_enum::detail::adl_error_category_not_constant<named_by_mutable_ref>);
 #endif
 static_assert(simple_enum::concepts::adl_error_category_named<named_by_const_ref>);
