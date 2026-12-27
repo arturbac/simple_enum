@@ -69,9 +69,6 @@ struct adl_info
     }
   };
 
-template<enum_concept enumeration>
-adl_info(enumeration const &) -> adl_info<enumeration>;
-
 /**
  * @brief Function intended for ADL (Argument-Dependent Lookup) to provide custom enumeration bounds.
  *
@@ -90,12 +87,7 @@ adl_info(enumeration const &) -> adl_info<enumeration>;
  * }
  * @endcode
  *
- * Additionally, a template deduction guide is provided for `adl_info` to facilitate its construction
- * with enumeration types that meet the `enum_concept` criteria:
- * @code
- * template<typename enumeration>
- * adl_info(enumeration const &) -> adl_info<enumeration>;
- * @endcode
+ * `adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>` from the constructors.
  *
  * @note Specializations of this function must ensure that first <= last.
  */

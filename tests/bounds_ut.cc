@@ -115,6 +115,18 @@ static_assert(not has_anything<only_first_e>);
 static_assert(not has_anything<only_last_e>);
 static_assert(not has_anything<int>);
 
+// adl_info deduces its argument from the constructors with two or three arguments; one argument constructs nothing
+template<typename type>
+concept adl_info_from_one = requires(type e) { simple_enum::adl_info{e}; };
+
+static_assert(
+  std::same_as<decltype(simple_enum::adl_info{bounded_e::v1, bounded_e::v2}), simple_enum::adl_info<bounded_e>>
+);
+static_assert(
+  std::same_as<decltype(simple_enum::adl_info{bounded_e::v1, bounded_e::v2, true}), simple_enum::adl_info<bounded_e>>
+);
+static_assert(not adl_info_from_one<bounded_e>);
+
 // const does not change the values, the names and the bits; the view has the same iterator
 static_assert(std::ranges::view<simple_enum::enum_view<bounded_e const>>);
 static_assert(std::ranges::random_access_range<simple_enum::enum_view<bounded_e const>>);
