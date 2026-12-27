@@ -7,7 +7,7 @@
 #include <simple_enum/expected.h>
 #include "detail/static_call_operator_prolog.h"
 
-namespace simple_enum::inline v1_0
+namespace simple_enum::inline v1_1
   {
 using cxx23::bad_expected_access;
 using cxx23::expected;
@@ -158,6 +158,6 @@ struct is_valid_enumeration_value_t
   };
 
 inline constexpr is_valid_enumeration_value_t is_valid_enumeration_value_v;
-  }  // namespace simple_enum::inline v1_0
+  }  // namespace simple_enum::inline v1_1
 
 #include "detail/static_call_operator_epilog.h"

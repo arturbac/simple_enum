@@ -10,7 +10,7 @@
 #include <simple_enum/detail/info_fwd.hpp>
 #include <type_traits>
 
-namespace simple_enum::inline v1_0::detail
+namespace simple_enum::inline v1_1::detail
   {
 /// The bounds from the enumerators first and last.
 template<concepts::internaly_bounded_enum enumeration>
@@ -31,4 +31,4 @@ consteval auto get_meta_info()
   else
     return internal_bounds_t<enumeration>{};
   }
-  }  // namespace simple_enum::inline v1_0::detail
+  }  // namespace simple_enum::inline v1_1::detail

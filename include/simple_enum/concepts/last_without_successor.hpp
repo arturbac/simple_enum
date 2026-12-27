@@ -10,7 +10,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace simple_enum::inline v1_0::concepts
+namespace simple_enum::inline v1_1::concepts
   {
 /// The value after the last declared one may not exist: the last one is the largest value of the underlying type, or
 /// the type is not given and the range of the enumeration is not known.
@@ -21,4 +21,4 @@ concept last_without_successor = bounded_enum<enumeration>
        or std::to_underlying(detail::get_meta_info<enumeration>().last)
             == std::numeric_limits<std::underlying_type_t<enumeration>>::max());
 // clang-format on
-  }  // namespace simple_enum::inline v1_0::concepts
+  }  // namespace simple_enum::inline v1_1::concepts

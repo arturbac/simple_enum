@@ -8,7 +8,7 @@
 #include <concepts>
 #include <type_traits>
 
-namespace simple_enum::inline v1_0
+namespace simple_enum::inline v1_1
   {
 namespace detail
   {
@@ -35,4 +35,4 @@ namespace concepts
   concept declared_error_code
     = bounded_enum<T> and (detail::adl_decl_error_code_declared_enum<T> or detail::adl_info_error_declared_enum<T>);
   }  // namespace concepts
-  }  // namespace simple_enum::inline v1_0
+  }  // namespace simple_enum::inline v1_1

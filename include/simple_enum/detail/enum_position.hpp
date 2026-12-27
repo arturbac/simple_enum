@@ -13,7 +13,7 @@
 #include <type_traits>
 
 // The position of enum_view_iterator. Both types have the same operations, so the iterator is written once.
-namespace simple_enum::inline v1_0::detail
+namespace simple_enum::inline v1_1::detail
   {
 /// The arithmetic is unsigned: it has no overflow for any underlying type.
 template<concepts::enum_concept enumeration>
@@ -112,4 +112,4 @@ struct enum_position_past_the_end_t
 
   constexpr auto operator==(enum_position_past_the_end_t const & other) const noexcept -> bool = default;
   };
-  }  // namespace simple_enum::inline v1_0::detail
+  }  // namespace simple_enum::inline v1_1::detail
