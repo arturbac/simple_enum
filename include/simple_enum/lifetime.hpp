@@ -3,6 +3,8 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 
+#include <type_traits>
+
 namespace simple_enum::inline v1_0
   {
 ///\brief returns \p value and ties its lifetime to \p owner
@@ -16,9 +18,9 @@ namespace simple_enum::inline v1_0
 #endif
 template<typename value_type, typename owner_type>
 [[nodiscard]]
-constexpr auto
-  tied_to(owner_type const & owner [[clang::lifetimebound]], value_type value [[clang::lifetimebound]]) noexcept
-  -> value_type
+constexpr auto tied_to(
+  owner_type const & owner [[clang::lifetimebound]], value_type value [[clang::lifetimebound]]
+) noexcept(std::is_nothrow_move_constructible_v<value_type>) -> value_type
   {
   static_cast<void>(owner);
   return value;

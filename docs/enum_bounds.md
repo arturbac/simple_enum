@@ -64,8 +64,18 @@ constexpr auto adl_enum_bounds(enumeration) -> simple_enum::adl_info<enumeration
 
 ## Deduction of the template argument
 
-`adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>` from the constructors, so the
-template argument can be left out, as in the example below.
+`adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>`, so the template argument can be
+left out, as in the example below:
+
+```cpp
+template<typename enumeration>
+adl_info(enumeration, enumeration) -> adl_info<enumeration>;
+
+template<typename enumeration>
+adl_info(enumeration, enumeration, bool) -> adl_info<enumeration>;
+```
+
+The explicit guides also keep clang quiet with `-Wctad-maybe-unsupported`.
 
 ## Usage Example
 

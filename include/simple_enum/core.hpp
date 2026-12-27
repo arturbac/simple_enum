@@ -69,6 +69,12 @@ struct adl_info
     }
   };
 
+template<typename enumeration>
+adl_info(enumeration, enumeration) -> adl_info<enumeration>;
+
+template<typename enumeration>
+adl_info(enumeration, enumeration, bool) -> adl_info<enumeration>;
+
 /**
  * @brief Function intended for ADL (Argument-Dependent Lookup) to provide custom enumeration bounds.
  *
@@ -87,7 +93,8 @@ struct adl_info
  * }
  * @endcode
  *
- * `adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>` from the constructors.
+ * `adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>` by the deduction guides of
+ * the two constructors.
  *
  * @note Specializations of this function must ensure that first <= last.
  */

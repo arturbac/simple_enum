@@ -243,6 +243,35 @@ consteval auto adl_enum_bounds(named_by_adl)
 
 consteval auto adl_error_category_name(named_by_adl) -> std::string_view { return "my.client"; }
 
+// Takes the enumeration by a reference that is not const: only the concept checks it, a category is never made.
+enum struct named_by_mutable_ref : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_by_mutable_ref)
+  {
+  using enum named_by_mutable_ref;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_by_mutable_ref &) -> std::string_view { return "by.mutable.ref"; }
+
+enum struct named_by_const_ref : uint8_t
+  {
+  failed = 1,
+  unknown
+  };
+
+consteval auto adl_enum_bounds(named_by_const_ref)
+  {
+  using enum named_by_const_ref;
+  return simple_enum::adl_info{failed, unknown, true};
+  }
+
+consteval auto adl_error_category_name(named_by_const_ref const &) -> std::string_view { return "by.const.ref"; }
+
 enum struct named_without_zero : uint8_t
   {
   failed = 1,
@@ -432,7 +461,13 @@ static_assert(simple_enum::detail::adl_error_category_not_constant<named_at_run_
 static_assert(not simple_enum::detail::adl_error_category_not_constant<named_by_adl>);
 static_assert(not simple_enum::detail::adl_error_category_not_constant<named_as_pointer>);
 static_assert(not simple_enum::detail::adl_error_category_not_constant<test_error_modern>);
+static_assert(simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_mutable_ref>);
+static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_adl>);
+static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<named_by_const_ref>);
+static_assert(not simple_enum::detail::adl_error_category_takes_mutable_reference<test_error_modern>);
+static_assert(not simple_enum::detail::adl_error_category_not_constant<named_by_mutable_ref>);
 #endif
+static_assert(simple_enum::concepts::adl_error_category_named<named_by_const_ref>);
 static_assert(simple_enum::concepts::adl_error_category_named<named_by_adl const>);
 static_assert(simple_enum::concepts::adl_error_category_named<declared_by_function>);
 static_assert(simple_enum::concepts::adl_error_category_named<specialized_without_name>);
@@ -485,6 +520,12 @@ suite category_name_tests = []
   {
     expect(eq("from.function"sv, category_name_of<specialized_without_name>()))
       << "a specialization without category_name leaves the name to the function";
+  };
+
+  "name from adl_error_category_name taking the enumeration by const &"_test = [] -> void
+  {
+    expect(eq("by.const.ref"sv, category_name_of<named_by_const_ref>()))
+      << "a function that takes the enumeration by const & gives the name";
   };
 
   "specialization before adl_error_category_name"_test = []

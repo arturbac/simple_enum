@@ -3,8 +3,9 @@
 ## Overview
 
 `simple_enum::tied_to(owner, value)` returns `value` unchanged and tells the lifetime analysis of clang that `value`
-lives no longer than `owner`. Both parameters are `[[clang::lifetimebound]]`, so the result of a function that returns
-it is tied to `owner` too.
+lives no longer than `owner`. Both parameters are `[[clang::lifetimebound]]`. The result of a function that returns it is
+tied to the argument of that function only when the parameter from which `owner` comes, or `this`, is
+`[[clang::lifetimebound]]` too, as in `view()` below; without it the callers of the function get no warning.
 
 ```cpp
 #include <simple_enum/lifetime.hpp>

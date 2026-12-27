@@ -97,6 +97,17 @@ endif()
 
 add_ut_test(lifetime_ut.cc)
 
+# adl_info{first, last} deduces its template argument through explicit guides, so clang does not report
+# -Wctad-maybe-unsupported, which the default warnings of the tests switch off. The build of the object library is the test.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE
+   AND NOT MSVC
+   AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_library(adl_info_ctad OBJECT adl_info_ctad.cc)
+  target_link_libraries(adl_info_ctad PRIVATE simple_enum::simple_enum)
+  add_test_warnings(adl_info_ctad)
+  target_compile_options(adl_info_ctad PRIVATE -Werror=ctad-maybe-unsupported)
+endif()
+
 add_ut_test(anonymous_namespace_ut.cc)
 
 add_ut_test(template_argument_ut.cc)
@@ -224,7 +235,7 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
     PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to take the enumeration by value"
                FAIL_REGULAR_EXPRESSION "has to be known at compile time")
   set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
-                                                    "expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard.*expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard")
+                                                    "expected_ignored\\.cc\\(9[,)][^\n]*nodiscard.*expected_ignored\\.cc\\(10[,)][^\n]*nodiscard")
 endif()
 
 # An ignored result has to give a warning of the compiler with every C++ library.
@@ -236,7 +247,7 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
       ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
       -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_ignored.cc)
   set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
-                                                    "expected_ignored\\.cc:[0-9]+[^\n]*nodiscard.*expected_ignored\\.cc:[0-9]+[^\n]*nodiscard")
+                                                    "expected_ignored\\.cc:9:[^\n]*nodiscard.*expected_ignored\\.cc:10:[^\n]*nodiscard")
   if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_test(
       NAME expected_dangling
