@@ -16,6 +16,7 @@
 - [`fmt::format`](fmt_format.md) support for enumerations
 - [`generic_error_category`](generic_error_category.md) generic template for error handling with cxx23::expected<T,std::error_code> 
 - [`expected_ec` and `make_unexpected_ec`](expected_error_code_helpers.md) expected error code helpers
+- [`tied_to`](lifetime.md) lifetime of a value tied to its owner for the lifetime analysis of clang
 - [glaze json/rpc with enum names support](glaze_json_enum_support.md)
 - [examples](examples.md) example usage
 - [`simple_enum` CPM installation guide](simple_enum_installation_guide.md)

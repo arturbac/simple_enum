@@ -4,10 +4,15 @@
 #pragma once
 
 // A model of the iterator of enum_view: the state is a position from 0 to the number of values, the events move it.
-// The expected values come from a list written by the test, never from the library.
+// The expected values come from a list written by the test, never from the library. The header compiles alone, so another
+// project can drive the model with the version of simple_enum it tests.
+#ifndef SIMPLE_ENUM_CXX_MODULE
+#include <simple_enum/core.hpp>
+#endif
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <ranges>
 #include <span>

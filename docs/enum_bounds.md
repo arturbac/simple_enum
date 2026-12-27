@@ -62,14 +62,20 @@ constexpr auto adl_enum_bounds(enumeration) -> simple_enum::adl_info<enumeration
 - **Expected Return**: An instance of `adl_info<enumeration>` constructed with the first and last bounds of the enumeration. enumeration function argument should be ignored and used only to enable (ADL) lookup.
 - **Error codes**: the optional third argument `true` declares an enumeration of error codes; its error category and the name of the category: see [`generic_error_category`](generic_error_category.md).
 
-## Template Deduction Guide
+## Deduction of the template argument
 
-To assist in the construction of `adl_info` instances, a template deduction guide is provided:
+`adl_info{first, last}` and `adl_info{first, last, true}` deduce `adl_info<enumeration>`, so the template argument can be
+left out, as in the example below:
 
 ```cpp
 template<typename enumeration>
-adl_info(enumeration const &) -> adl_info<enumeration>;
+adl_info(enumeration, enumeration) -> adl_info<enumeration>;
+
+template<typename enumeration>
+adl_info(enumeration, enumeration, bool) -> adl_info<enumeration>;
 ```
+
+The explicit guides also keep clang quiet with `-Wctad-maybe-unsupported`.
 
 ## Usage Example
 
