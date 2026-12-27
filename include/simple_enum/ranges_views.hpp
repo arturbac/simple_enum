@@ -5,6 +5,9 @@
 
 #include <simple_enum/simple_enum.hpp>
 #include <simple_enum/detail/enum_position.hpp>
+#include <simple_enum/concepts/bounded_enum.hpp>
+#include <simple_enum/concepts/fixed_underlying_type.hpp>
+#include <simple_enum/concepts/last_without_successor.hpp>
 #include <compare>
 #include <iterator>
 #include <ranges>

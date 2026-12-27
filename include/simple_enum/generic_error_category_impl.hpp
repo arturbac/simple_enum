@@ -6,6 +6,8 @@
 
 #include <simple_enum/generic_error_category.hpp>
 #include <simple_enum/basic_fixed_string.hpp>
+#include <simple_enum/concepts/adl_error_category_named.hpp>
+#include <simple_enum/concepts/error_enum.hpp>
 
 namespace simple_enum::inline v1_0
   {

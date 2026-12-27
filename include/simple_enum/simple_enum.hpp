@@ -3,6 +3,10 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #pragma once
 #include <simple_enum/core.hpp>
+#include <simple_enum/concepts/bounded_enum.hpp>
+#include <simple_enum/concepts/strong_enum.hpp>
+#include <simple_enum/concepts/value_of_enumeration.hpp>
+#include <simple_enum/detail/meta_info.hpp>
 
 #include <utility>
 #include <cstddef>
@@ -365,23 +369,12 @@ namespace detail
       }
     return false;
     }
-  }  // namespace detail
 
-namespace concepts
-  {
-  /// There is an enumerator right after the last bound: the bound is wrong or the enumerator is a number of values.
-  /// An enumerator behind a gap is not looked for.
-  template<typename enumeration>
-  concept enumerator_after_last = bounded_enum<enumeration> and detail::named_after_last<enumeration>();
-  }  // namespace concepts
-
-namespace detail
-  {
   template<bounded_enum enum_type>
   struct enum_base_info_t
     {
     static_assert(
-      not concepts::enumerator_after_last<enum_type>,
+      not named_after_last<enum_type>(),
       "an enumerator stands right after the last bound of the enumeration: correct the last bound or remove the "
       "enumerator, enum_size_v gives the number of values"
     );

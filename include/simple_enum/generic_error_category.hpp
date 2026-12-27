@@ -5,49 +5,13 @@
 
 #include <simple_enum/simple_enum.hpp>
 #include <simple_enum/expected.h>
+#include <simple_enum/concepts/declared_error_code.hpp>
+#include <simple_enum/concepts/error_enum.hpp>
 #include <system_error>
 #include <string_view>
 
 namespace simple_enum::inline v1_0
   {
-namespace detail
-  {
-  // clang-format off
-  // adl error code enum may be now declared directly inside adl_enum_bounds
-  template<typename T>
-  concept adl_info_error_declared_enum =
-    detail::has_valid_adl_enum_bounds<T> &&
-    requires { requires adl_enum_bounds(T{}).error_code_enum == true; };
-    
-  template<typename T>
-  concept adl_decl_error_code_declared_enum =
-    requires(T enum_value) 
-      {
-      { adl_decl_error_code(enum_value) } -> std::same_as<bool>;
-      // nested requirement, simple requirement would only check that expression is valid
-      requires std::bool_constant<adl_decl_error_code(T{})>::value;
-      };
-  // clang-format on
-  }  // namespace detail
-
-namespace concepts
-  {
-  // clang-format off
-
-      
-  template<typename T>
-  concept declared_error_code = bounded_enum<T> 
-    and ( detail::adl_decl_error_code_declared_enum<T> or detail::adl_info_error_declared_enum<T> );
-  // clang-format on
-  /**
-   * @concept error_enum
-   * @brief Checks if a type is an enum and specialized for std::is_error_code_enum.
-   */
-  template<typename T>
-  concept error_enum = bounded_enum<T> && strong_enum<T> && std::is_error_code_enum<T>::value;
-
-  }  // namespace concepts
-
 /**
  * @class generic_error_category
  * @brief A generic error category template for enumerated error codes.
