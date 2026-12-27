@@ -182,6 +182,8 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
         ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target compile_fail_${case} --config $<CONFIG>)
     set_tests_properties(${case} PROPERTIES RESOURCE_LOCK simple_enum_compile_fail_build)
   endforeach()
+  # The warnings of an ignored result are errors here, so the object never exists and every run compiles the case again.
+  target_compile_options(compile_fail_expected_ignored PRIVATE /WX)
   foreach(case bounds_missing bounds_misspelled bounds_only_last bounds_wrong_result)
     set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
                                             "${case}\\.cc\\([0-9]+(,[0-9]+)?\\): error.*bounded_enum.*has_valid_adl_enum_bounds")
