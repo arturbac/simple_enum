@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Artur Bać
+// SPDX-License-Identifier: BSL-1.0
+// SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
+#ifndef SIMPLE_ENUM_CXX_MODULE
+#include <simple_enum/lifetime.hpp>
+#endif
+#include "simple_enum_tests.hpp"
+#include <array>
+#include <concepts>
+#include <span>
+#include <string_view>
+#include <utility>
+
+// tied_to returns the value unchanged, with its own type, and never throws.
+namespace lifetime_test
+  {
+struct owner_t
+  {
+  std::array<char, 4> text{'a', 'b', 'c', 'd'};
+  };
+
+constexpr auto view_of(owner_t const & owner [[clang::lifetimebound]]) noexcept -> std::string_view
+  {
+  return simple_enum::tied_to(owner, std::string_view{owner.text.data(), owner.text.size()});
+  }
+
+constexpr owner_t owner_v{};
+
+static_assert(view_of(owner_v) == "abcd"sv);
+static_assert(view_of(owner_v).data() == owner_v.text.data());
+static_assert(simple_enum::tied_to(owner_v, 42) == 42);
+static_assert(std::same_as<decltype(simple_enum::tied_to(owner_v, 42)), int>);
+static_assert(std::same_as<decltype(simple_enum::tied_to(owner_v, owner_v.text.data())), char const *>);
+static_assert(std::same_as<decltype(view_of(owner_v)), std::string_view>);
+static_assert(std::same_as<decltype(simple_enum::tied_to(owner_v, std::span{owner_v.text})), std::span<char const, 4>>);
+static_assert(noexcept(simple_enum::tied_to(owner_v, std::string_view{})));
+  }  // namespace lifetime_test
+
+auto main() -> int
+  {
+  using namespace lifetime_test;
+
+  "tied_to returns the value"_test = []
+  {
+    owner_t const owner{};
+    std::string_view const view{view_of(owner)};
+    expect(view == "abcd"sv) << "the view has to show the text of the owner, it shows" << view;
+    expect(view.data() == owner.text.data()) << "the view has to point into the owner";
+    expect(view.size() == owner.text.size()) << "the view has" << view.size() << "characters, the owner"
+                                             << owner.text.size();
+  };
+
+  "tied_to keeps a value of another type than the owner"_test = []
+  {
+    owner_t const owner{};
+    int const value{simple_enum::tied_to(owner, 7)};
+    expect(value == 7) << "tied_to has to return 7, it returns" << value;
+  };
+  }

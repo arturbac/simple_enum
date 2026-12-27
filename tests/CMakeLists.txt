@@ -95,6 +95,8 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE)
   add_test_warnings(concept_headers_alone)
 endif()
 
+add_ut_test(lifetime_ut.cc)
+
 add_ut_test(anonymous_namespace_ut.cc)
 
 add_ut_test(template_argument_ut.cc)
@@ -243,6 +245,15 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
         -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_dangling.cc)
     set_tests_properties(expected_dangling PROPERTIES PASS_REGULAR_EXPRESSION
                                                       "expected_dangling\\.cc:8:[^\n]*temporary.*expected_dangling\\.cc:9:[^\n]*temporary")
+
+    # A value tied by simple_enum::tied_to to a temporary owner and returned from a function.
+    add_test(
+      NAME tied_to_dangling
+      COMMAND
+        ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/tied_to_dangling.cc)
+    set_tests_properties(tied_to_dangling PROPERTIES PASS_REGULAR_EXPRESSION
+                                                     "tied_to_dangling\\.cc:8:[^\n]*(Wreturn-stack-address|Wlifetime-safety-)")
   endif()
 endif()
 

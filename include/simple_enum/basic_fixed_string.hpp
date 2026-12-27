@@ -6,7 +6,7 @@
 #include <iostream>
 #include <cstddef>      // for std::size_t
 #include <type_traits>  // for std::is_same
-#include <simple_enum/detail/lifetime.hpp>
+#include <simple_enum/lifetime.hpp>
 #include <simple_enum/detail/stralgo_inplace.hpp>
 #include <algorithm>
 
@@ -32,7 +32,7 @@ struct basic_fixed_string
 
   constexpr auto view() const noexcept [[clang::lifetimebound]] -> std::basic_string_view<CharT>
     {
-    return detail::tied_to(*this, std::basic_string_view<CharT>{data(), size()});
+    return simple_enum::tied_to(*this, std::basic_string_view<CharT>{data(), size()});
     }
 
   constexpr operator std::basic_string_view<CharT>() const noexcept [[clang::lifetimebound]] { return view(); }

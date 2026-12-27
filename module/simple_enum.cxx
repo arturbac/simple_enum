@@ -10,6 +10,7 @@ module;
 #include <simple_enum/basic_fixed_string.hpp>
 #include <simple_enum/enum_bitfield.h>
 #include <simple_enum/concepts/enumerator_after_last.hpp>
+#include <simple_enum/lifetime.hpp>
 
 export module simple_enum;
 
@@ -81,6 +82,8 @@ using simple_enum::as_basic_fixed_string;
 using simple_enum::basic_fixed_string;
 using simple_enum::string_literal;
 using simple_enum::to_camel_case;
+
+using simple_enum::tied_to;
 
 using simple_enum::enum_enumerations;
 using simple_enum::enum_view;
