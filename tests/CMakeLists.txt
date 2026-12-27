@@ -158,6 +158,44 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
                        PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to be known at compile time")
 endif()
 
+# The same cases on cl and clang-cl. Every case is an object library outside ALL and the test builds it, so the environment
+# of the compiler comes from the generator (MSBuild, Ninja), not from the shell of ctest. The tests share one build tree,
+# so they run one after another.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
+  set(msvc_compile_fail_cases
+      bounds_missing
+      bounds_misspelled
+      bounds_only_last
+      bounds_wrong_result
+      enumerator_after_last
+      category_name_wrong_type
+      category_name_not_constant
+      category_name_not_constant_specialized
+      expected_ignored)
+  foreach(case IN LISTS msvc_compile_fail_cases)
+    add_library(compile_fail_${case} OBJECT EXCLUDE_FROM_ALL compile_fail/${case}.cc)
+    target_include_directories(compile_fail_${case} PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    target_compile_features(compile_fail_${case} PRIVATE cxx_std_23)
+    add_test(
+      NAME ${case}
+      COMMAND
+        ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target compile_fail_${case} --config $<CONFIG>)
+    set_tests_properties(${case} PROPERTIES RESOURCE_LOCK simple_enum_compile_fail_build)
+  endforeach()
+  foreach(case bounds_missing bounds_misspelled bounds_only_last bounds_wrong_result)
+    set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
+                                            "${case}\\.cc\\([0-9]+(,[0-9]+)?\\): error.*bounded_enum.*has_valid_adl_enum_bounds")
+  endforeach()
+  set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
+                                                        "error[^\n]*static assertion failed[^\n]*right after the last bound")
+  set_tests_properties(category_name_wrong_type PROPERTIES PASS_REGULAR_EXPRESSION
+                                                           "static assert[^\n]*adl_error_category_name has to return")
+  set_tests_properties(category_name_not_constant category_name_not_constant_specialized
+                       PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to be known at compile time")
+  set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
+                                                    "expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard.*expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard")
+endif()
+
 # An ignored result has to give a warning of the compiler with every C++ library.
 if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
   separate_arguments(expected_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
