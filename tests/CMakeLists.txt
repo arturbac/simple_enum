@@ -144,8 +144,10 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
   set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
                                                         "error: static assertion failed[^\n]*right after the last bound")
 
-  # A name of the error category of another type than std::string_view, or not known at compile time, stops it too.
-  foreach(case category_name_wrong_type category_name_not_constant category_name_not_constant_specialized)
+  # A name of the error category of another type than std::string_view, or not known at compile time, or from a function
+  # that takes the enumeration by a reference that is not const, stops it too.
+  foreach(case category_name_wrong_type category_name_not_constant category_name_not_constant_specialized
+               category_name_nonconst_ref)
     add_test(
       NAME ${case}
       COMMAND
@@ -156,6 +158,10 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
                                                            "static assert[^\n]*adl_error_category_name has to return")
   set_tests_properties(category_name_not_constant category_name_not_constant_specialized
                        PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to be known at compile time")
+  set_tests_properties(
+    category_name_nonconst_ref
+    PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to take the enumeration by value"
+               FAIL_REGULAR_EXPRESSION "has to be known at compile time")
 endif()
 
 # The same cases on cl and clang-cl. Every case is an object library outside ALL and the test builds it, so the environment
@@ -171,6 +177,7 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
       category_name_wrong_type
       category_name_not_constant
       category_name_not_constant_specialized
+      category_name_nonconst_ref
       expected_ignored)
   foreach(case IN LISTS msvc_compile_fail_cases)
     add_library(compile_fail_${case} OBJECT EXCLUDE_FROM_ALL compile_fail/${case}.cc)
@@ -194,6 +201,10 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
                                                            "static assert[^\n]*adl_error_category_name has to return")
   set_tests_properties(category_name_not_constant category_name_not_constant_specialized
                        PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to be known at compile time")
+  set_tests_properties(
+    category_name_nonconst_ref
+    PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to take the enumeration by value"
+               FAIL_REGULAR_EXPRESSION "has to be known at compile time")
   set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
                                                     "expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard.*expected_ignored\\.cc\\([0-9]+[^\n]*nodiscard")
 endif()
