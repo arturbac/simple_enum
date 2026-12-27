@@ -12,13 +12,19 @@ tied to the argument of that function only when the parameter from which `owner`
 ```
 
 ```cpp
-template<typename value_type, typename owner_type>
-[[nodiscard]]
-constexpr auto tied_to(owner_type const & owner [[clang::lifetimebound]],
-                       value_type value [[clang::lifetimebound]]) noexcept -> value_type;
+struct tied_to_fn
+  {
+  template<typename value_type, typename owner_type>
+  [[nodiscard]]
+  constexpr auto operator()(owner_type const & owner [[clang::lifetimebound]],
+                            value_type value [[clang::lifetimebound]]) const
+    noexcept(std::is_nothrow_move_constructible_v<value_type>) -> value_type;
+  };
+
+inline constexpr tied_to_fn tied_to{};
 ```
 
-With the module, `import simple_enum;` exports it.
+`tied_to` is an object of the type `tied_to_fn`, not a function. With the module, `import simple_enum;` exports it.
 
 ## When to use it
 
@@ -57,6 +63,7 @@ The test `tied_to_dangling` checks this warning with clang.
 
 ## Call it qualified
 
-Write `simple_enum::tied_to(…)`, not `tied_to(…)`. An unqualified call also finds, by argument dependent lookup,
-functions named `tied_to` in the namespaces of the arguments, for example of another library that has its own
-`tied_to`, and the call can become ambiguous or choose the other function.
+Write `simple_enum::tied_to(…)`. Because `tied_to` is an object, argument dependent lookup never finds it: an unqualified
+`tied_to(…)` outside the namespace `simple_enum` does not see it, and an unqualified `tied_to` of another library, called
+with arguments of `simple_enum` types (as `basic_fixed_string` in a container of that library), stays unambiguous and
+calls the function of that library. The test `lifetime_ut` checks this.

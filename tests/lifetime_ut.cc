@@ -3,12 +3,14 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 #ifndef SIMPLE_ENUM_CXX_MODULE
 #include <simple_enum/lifetime.hpp>
+#include <simple_enum/basic_fixed_string.hpp>
 #endif
 #include "simple_enum_tests.hpp"
 #include <array>
 #include <concepts>
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 // tied_to returns the value unchanged, with its own type, and never throws.
@@ -45,6 +47,27 @@ static_assert(std::same_as<decltype(simple_enum::tied_to(owner_v, std::span{owne
 static_assert(noexcept(simple_enum::tied_to(owner_v, std::string_view{})));
 static_assert(not noexcept(simple_enum::tied_to(owner_v, std::declval<throwing_move_t>())));
   }  // namespace lifetime_test
+
+// An unqualified tied_to of another library, called with an argument of a simple_enum type, chooses that library's
+// function: simple_enum::tied_to is an object, so argument dependent lookup does not add it and the call is not
+// ambiguous.
+namespace other_library
+  {
+struct tied_marker_t
+  {
+  };
+
+template<typename owner_type, typename value_type>
+constexpr auto tied_to(owner_type const &, value_type const &) noexcept -> tied_marker_t
+  { return {}; }
+
+constexpr simple_enum::basic_fixed_string<char, 4> owner_v{"abcd"};
+
+static_assert(std::same_as<decltype(tied_to(owner_v, owner_v)), tied_marker_t>);
+static_assert(std::same_as<decltype(tied_to(owner_v, owner_v.view())), tied_marker_t>);
+  }  // namespace other_library
+
+static_assert(std::is_object_v<decltype(simple_enum::tied_to)>);
 
 auto main() -> int
   {
