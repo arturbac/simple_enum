@@ -67,7 +67,7 @@ inline constexpr char end_of_enumeration_name = '>';
 
   }  // namespace se
 
-namespace simple_enum::inline v1_0
+namespace simple_enum::inline v1_1
   {
 namespace detail
   {
@@ -495,7 +495,7 @@ namespace limits
   inline constexpr detail::max_t<enumeration> max{};
   }  // namespace limits
 
-  }  // namespace simple_enum::inline v1_0
+  }  // namespace simple_enum::inline v1_1
 
 #include "detail/static_call_operator_epilog.h"
 

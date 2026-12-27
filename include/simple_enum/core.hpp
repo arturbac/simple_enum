@@ -16,9 +16,9 @@
 #include <concepts>
 #include <type_traits>
 
-#define SIMPLE_ENUM_NAME_VERSION "1.0.0"
+#define SIMPLE_ENUM_NAME_VERSION "1.1.0"
 
-namespace simple_enum::inline v1_0
+namespace simple_enum::inline v1_1
   {
 inline constexpr auto simple_enum_name_version{SIMPLE_ENUM_NAME_VERSION};
 
@@ -107,4 +107,4 @@ namespace detail
   constexpr auto to_underlying(Enum e) noexcept -> std::underlying_type_t<Enum>
     { return static_cast<std::underlying_type_t<Enum>>(e); }
   }  // namespace detail
-  }  // namespace simple_enum::inline v1_0
+  }  // namespace simple_enum::inline v1_1
