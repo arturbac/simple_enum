@@ -104,6 +104,22 @@ target_compile_definitions(ranges_views_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
 add_ut_test(enum_view_ut.cc)
 
+# The model of the iterator compiles as the first and only header of a translation unit, so another project can include it.
+# The build of the object library is the test.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE)
+  set(enum_view_model_alone_source "${CMAKE_CURRENT_BINARY_DIR}/enum_view_model_alone.cc")
+  file(
+    CONFIGURE
+    OUTPUT
+    "${enum_view_model_alone_source}"
+    CONTENT
+    "#include \"${CMAKE_CURRENT_SOURCE_DIR}/enum_view_model.hpp\"\n\nstatic_assert(enum_view_model::transition({1}, {2, enum_view_model::event_kind_e::forward}).position == 3);\n"
+  )
+  add_library(enum_view_model_alone OBJECT ${enum_view_model_alone_source})
+  target_link_libraries(enum_view_model_alone PRIVATE simple_enum::simple_enum)
+  add_test_warnings(enum_view_model_alone)
+endif()
+
 add_ut_test(enum_cast_ut.cc)
 target_compile_definitions(enum_cast_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
