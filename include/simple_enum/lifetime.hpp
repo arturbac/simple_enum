@@ -6,9 +6,9 @@
 namespace simple_enum::inline v1_0
   {
 ///\brief returns \p value and ties its lifetime to \p owner
-/// For a value that the lifetime analysis of clang can not follow, as a view built from a pointer and a size. The caller
-/// guarantees that \p value lives no longer than \p owner: the analysis is told, not asked. Call it qualified, as
-/// simple_enum::tied_to.
+/// For a value that the lifetime analysis of clang can not follow, as a view built from a pointer and a size. The
+/// caller guarantees that \p value lives no longer than \p owner: the analysis is told, not asked. Call it qualified,
+/// as simple_enum::tied_to.
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunknown-warning-option"

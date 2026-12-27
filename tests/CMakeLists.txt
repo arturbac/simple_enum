@@ -253,7 +253,7 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
         ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
         -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/tied_to_dangling.cc)
     set_tests_properties(tied_to_dangling PROPERTIES PASS_REGULAR_EXPRESSION
-                                                     "tied_to_dangling\\.cc:8:[^\n]*(Wreturn-stack-address|Wlifetime-safety-)")
+                                                     "tied_to_dangling\\.cc:7:[^\n]*(Wreturn-stack-address|Wlifetime-safety-)")
   endif()
 endif()
 

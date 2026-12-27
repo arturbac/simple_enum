@@ -4,8 +4,6 @@
 #include <string_view>
 
 auto tied_to_temporary(char const * text) -> std::string_view
-  {
-  return simple_enum::tied_to(std::string{text}, std::string_view{text});
-  }
+  { return simple_enum::tied_to(std::string{text}, std::string_view{text}); }
 
 auto main() -> int { return static_cast<int>(tied_to_temporary("text").size()); }
