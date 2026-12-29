@@ -74,18 +74,31 @@ if(NOT
    cxx23_expected::cxx23_expected)
   message(
     FATAL_ERROR
-      "simple_enum requires the target cxx23_expected::cxx23_expected ${SIMPLE_ENUM_EXPECTED_MIN_VERSION} or newer: add cxx23_expected (https://github.com/arturbac/cxx23_expected) before simple_enum or set SIMPLE_ENUM_FETCH_EXPECTED=ON"
+      "simple_enum requires the target cxx23_expected::cxx23_expected 1.x, from ${SIMPLE_ENUM_EXPECTED_MIN_VERSION}: add cxx23_expected (https://github.com/arturbac/cxx23_expected) before simple_enum or set SIMPLE_ENUM_FETCH_EXPECTED=ON"
   )
 endif()
-# find_package gives the version of the package; CPM compares it with the version of a package that was already added. A
-# target from add_subdirectory has no version, there the static_assert in the headers checks the interface.
-if(DEFINED cxx23_expected_VERSION
-   AND cxx23_expected_VERSION
+# The version of cxx23_expected: find_package sets cxx23_expected_VERSION; for a package added through CPM (here or in a
+# project above) CPM keeps the version given to the first cpmaddpackage, and a later cpmaddpackage with a higher version
+# gives only a warning. A target from add_subdirectory has no version, there the static_assert in the headers checks the
+# interface.
+set(SIMPLE_ENUM_EXPECTED_VERSION "${cxx23_expected_VERSION}")
+if("${SIMPLE_ENUM_EXPECTED_VERSION}" STREQUAL ""
+   AND "cxx23_expected"
+       IN_LIST
+       CPM_PACKAGES)
+  cpmgetpackageversion(cxx23_expected SIMPLE_ENUM_EXPECTED_VERSION)
+endif()
+if(NOT
+   "${SIMPLE_ENUM_EXPECTED_VERSION}"
+   STREQUAL
+   ""
+   AND SIMPLE_ENUM_EXPECTED_VERSION
        VERSION_LESS
        SIMPLE_ENUM_EXPECTED_MIN_VERSION)
   message(
     FATAL_ERROR
-      "simple_enum requires cxx23_expected ${SIMPLE_ENUM_EXPECTED_MIN_VERSION} or newer, found ${cxx23_expected_VERSION}")
+      "simple_enum requires cxx23_expected 1.x, from ${SIMPLE_ENUM_EXPECTED_MIN_VERSION}, found ${SIMPLE_ENUM_EXPECTED_VERSION}"
+  )
 endif()
 
 if(SIMPLE_ENUM_ENABLE_MODULE)
