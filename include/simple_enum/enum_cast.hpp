@@ -9,8 +9,10 @@
 #include <numeric>
 #include <algorithm>
 #include <iterator>
-#include <simple_enum/expected.h>
+#include <cxx23/expected.h>
 #include "detail/static_call_operator_prolog.h"
+
+static_assert(cxx23::expected_api_version >= 4u, "simple_enum requires cxx23_expected 1.0.0 or newer");
 
 namespace simple_enum::inline v1_1
   {

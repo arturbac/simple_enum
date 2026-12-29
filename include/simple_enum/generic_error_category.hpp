@@ -4,11 +4,13 @@
 #pragma once
 
 #include <simple_enum/simple_enum.hpp>
-#include <simple_enum/expected.h>
+#include <cxx23/expected.h>
 #include <simple_enum/concepts/declared_error_code.hpp>
 #include <simple_enum/concepts/error_enum.hpp>
 #include <system_error>
 #include <string_view>
+
+static_assert(cxx23::expected_api_version >= 4u, "simple_enum requires cxx23_expected 1.0.0 or newer");
 
 namespace simple_enum::inline v1_1
   {

@@ -61,6 +61,11 @@ The inception of this project was driven by the noticeable absence of an efficie
 
 The minimum standard required by `simple_enum` is C++23.
 
+`expected` of `simple_enum` is `cxx23::expected` from the library [cxx23_expected](https://github.com/arturbac/cxx23_expected),
+version 1.0.0 or newer. A project that includes `simple_enum` gives the target `cxx23_expected::cxx23_expected` before it
+and chooses its version; with `SIMPLE_ENUM_FETCH_EXPECTED=ON` (the default when `simple_enum` is the top project)
+CMake fetches cxx23_expected 1.0.0 through CPM. The installed package finds cxx23_expected with `find_dependency`.
+
 ## Planned features
 
 - emum bitmasks support

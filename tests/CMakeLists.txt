@@ -145,11 +145,9 @@ target_compile_definitions(enum_bitfield_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 add_ut_test(generic_error_category_ut.cc)
 target_compile_definitions(generic_error_category_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
-# These tests include the header: the module does not export all names of cxx23.
-if(NOT SIMPLE_ENUM_ENABLE_MODULE)
-  add_ut_test(expected_conformance_ut.cc)
-  target_compile_definitions(expected_conformance_ut PRIVATE BOOST_UT_DISABLE_MODULE)
-endif()
+# The cases below call the compiler directly; the headers of simple_enum include the headers of cxx23_expected.
+set(expected_include_flags
+    "-I$<JOIN:$<TARGET_PROPERTY:cxx23_expected::cxx23_expected,INTERFACE_INCLUDE_DIRECTORIES>,;-I>")
 
 # An enumeration without bounds has to stop the compilation with a message that says what is missing.
 if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
@@ -159,7 +157,8 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
       NAME ${case}
       COMMAND
         ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc)
+        -I${PROJECT_SOURCE_DIR}/include ${expected_include_flags} ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc
+      COMMAND_EXPAND_LISTS)
     set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
                                             "${case}\\.cc:[0-9]+:[0-9]+: error.*bounded_enum.*has_valid_adl_enum_bounds")
   endforeach()
@@ -169,7 +168,8 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
     NAME enumerator_after_last
     COMMAND
       ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/enumerator_after_last.cc)
+      -I${PROJECT_SOURCE_DIR}/include ${expected_include_flags} ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/enumerator_after_last.cc
+    COMMAND_EXPAND_LISTS)
   set_tests_properties(enumerator_after_last PROPERTIES PASS_REGULAR_EXPRESSION
                                                         "error: static assertion failed[^\n]*right after the last bound")
 
@@ -181,7 +181,8 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
       NAME ${case}
       COMMAND
         ${CMAKE_CXX_COMPILER} ${bounds_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc)
+        -I${PROJECT_SOURCE_DIR}/include ${expected_include_flags} ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/${case}.cc
+      COMMAND_EXPAND_LISTS)
   endforeach()
   set_tests_properties(category_name_wrong_type PROPERTIES PASS_REGULAR_EXPRESSION
                                                            "static assert[^\n]*adl_error_category_name has to return")
@@ -207,11 +208,11 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
       category_name_not_constant
       category_name_not_constant_specialized
       category_name_nonconst_ref
-      category_name_rvalue_ref
-      expected_ignored)
+      category_name_rvalue_ref)
   foreach(case IN LISTS msvc_compile_fail_cases)
     add_library(compile_fail_${case} OBJECT EXCLUDE_FROM_ALL compile_fail/${case}.cc)
     target_include_directories(compile_fail_${case} PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    target_link_libraries(compile_fail_${case} PRIVATE cxx23_expected::cxx23_expected)
     target_compile_features(compile_fail_${case} PRIVATE cxx_std_23)
     add_test(
       NAME ${case}
@@ -219,8 +220,6 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
         ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target compile_fail_${case} --config $<CONFIG>)
     set_tests_properties(${case} PROPERTIES RESOURCE_LOCK simple_enum_compile_fail_build)
   endforeach()
-  # The warnings of an ignored result are errors here, so the object never exists and every run compiles the case again.
-  target_compile_options(compile_fail_expected_ignored PRIVATE /WX)
   foreach(case bounds_missing bounds_misspelled bounds_only_last bounds_wrong_result)
     set_tests_properties(${case} PROPERTIES PASS_REGULAR_EXPRESSION
                                             "${case}\\.cc\\([0-9]+(,[0-9]+)?\\): error.*bounded_enum.*has_valid_adl_enum_bounds")
@@ -235,38 +234,20 @@ if(NOT SIMPLE_ENUM_ENABLE_MODULE AND MSVC)
     category_name_nonconst_ref category_name_rvalue_ref
     PROPERTIES PASS_REGULAR_EXPRESSION "static assert[^\n]*adl_error_category_name has to take the enumeration by value"
                FAIL_REGULAR_EXPRESSION "has to be known at compile time")
-  set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
-                                                    "expected_ignored\\.cc\\(9[,)][^\n]*nodiscard.*expected_ignored\\.cc\\(10[,)][^\n]*nodiscard")
 endif()
 
-# An ignored result has to give a warning of the compiler with every C++ library.
-if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
-  separate_arguments(expected_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
+# A value tied by simple_enum::tied_to to a temporary owner and returned from a function.
+if(NOT SIMPLE_ENUM_ENABLE_MODULE
+   AND NOT MSVC
+   AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  separate_arguments(tied_to_compiler_flags NATIVE_COMMAND "${CMAKE_CXX_FLAGS}")
   add_test(
-    NAME expected_ignored
+    NAME tied_to_dangling
     COMMAND
-      ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_ignored.cc)
-  set_tests_properties(expected_ignored PROPERTIES PASS_REGULAR_EXPRESSION
-                                                    "expected_ignored\\.cc:9:[^\n]*nodiscard.*expected_ignored\\.cc:10:[^\n]*nodiscard")
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    add_test(
-      NAME expected_dangling
-      COMMAND
-        ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/expected_dangling.cc)
-    set_tests_properties(expected_dangling PROPERTIES PASS_REGULAR_EXPRESSION
-                                                      "expected_dangling\\.cc:8:[^\n]*temporary.*expected_dangling\\.cc:9:[^\n]*temporary")
-
-    # A value tied by simple_enum::tied_to to a temporary owner and returned from a function.
-    add_test(
-      NAME tied_to_dangling
-      COMMAND
-        ${CMAKE_CXX_COMPILER} ${expected_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
-        -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/tied_to_dangling.cc)
-    set_tests_properties(tied_to_dangling PROPERTIES PASS_REGULAR_EXPRESSION
-                                                     "tied_to_dangling\\.cc:7:[^\n]*(Wreturn-stack-address|Wlifetime-safety-)")
-  endif()
+      ${CMAKE_CXX_COMPILER} ${tied_to_compiler_flags} -std=c++${CMAKE_CXX_STANDARD} -fsyntax-only
+      -I${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/compile_fail/tied_to_dangling.cc)
+  set_tests_properties(tied_to_dangling PROPERTIES PASS_REGULAR_EXPRESSION
+                                                   "tied_to_dangling\\.cc:7:[^\n]*(Wreturn-stack-address|Wlifetime-safety-)")
 endif()
 
 if((CMAKE_CXX_COMPILER_ID
