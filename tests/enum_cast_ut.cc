@@ -5,7 +5,9 @@
 #include <simple_enum/enum_cast.hpp>
 #endif
 #include "simple_enum_tests.hpp"
+#include <concepts>
 #include <cstdint>
+#include <type_traits>
 #include <utility>
 
 // hole at first position of the range
@@ -138,6 +140,23 @@ static void enum_cast_test()
       expect(fatal(!t1.has_value()));
       expect(t1.error() == invalid_cast);
       }
+  };
+
+  // the names of expected that the headers bring into simple_enum are exported by the module too
+  "expected names"_test = []
+  {
+    using enum enum_cast_error;
+    simple_enum::expected<int, enum_cast_error> const e1{simple_enum::unexpect, invalid_cast};
+    expect(fatal(!e1.has_value()));
+    expect(e1.error() == invalid_cast);
+    simple_enum::expected<int, enum_cast_error> const e2{simple_enum::in_place, 3};
+    expect(fatal(e2.has_value()));
+    expect(eq(*e2, 3));
+    static_assert(std::same_as<simple_enum::unexpect_t, std::remove_cvref_t<decltype(simple_enum::unexpect)>>);
+    static_assert(std::same_as<simple_enum::in_place_t, std::remove_cvref_t<decltype(simple_enum::in_place)>>);
+    static_assert(
+      std::derived_from<simple_enum::bad_expected_access<enum_cast_error>, simple_enum::bad_expected_access<void>>
+    );
   };
 
   "holes"_test = []
