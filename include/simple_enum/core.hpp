@@ -16,7 +16,7 @@
 #include <concepts>
 #include <type_traits>
 
-#define SIMPLE_ENUM_NAME_VERSION "1.1.1"
+#define SIMPLE_ENUM_NAME_VERSION "2.0.0"
 
 namespace simple_enum::inline v1_1
   {
