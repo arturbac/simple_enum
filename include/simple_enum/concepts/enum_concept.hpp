@@ -5,7 +5,7 @@
 
 #include <type_traits>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 namespace concepts
   {
@@ -15,4 +15,4 @@ namespace concepts
   }  // namespace concepts
 
 using concepts::enum_concept;
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0

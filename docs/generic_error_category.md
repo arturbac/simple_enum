@@ -9,8 +9,8 @@ The first step involves including the necessary headers from the `simple_enum` l
 
 ```cpp
 #include <simple_enum/generic_error_category.hpp>
-// For c++20 excpected is provided as builtin
-#include <simple_enum/expected.h>
+// cxx23::expected from the library cxx23_expected
+#include <cxx23/expected.h>
 ```
 
 ## Declaring Custom Error Enum

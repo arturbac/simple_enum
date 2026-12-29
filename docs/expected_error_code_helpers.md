@@ -5,8 +5,8 @@
  - `expected_ec` is a template alias simplifying usage of `cxx23::expected` with `std::error_code` for error handling.
  - `make_unexpected_ec` is a utility function creating an `unexpected` object initialized with a `std::error_code` generated from an enumeration representing error conditions.
 
-`cxx23::expected` is always the class of this library, never `std::expected`: the same behaviour with every compiler and C++
-library. It is `[[nodiscard]]`, so the compiler reports an ignored result; libstdc++ has that only from version 16.
+`cxx23::expected` is always the class of the library [cxx23_expected](https://github.com/arturbac/cxx23_expected), never
+`std::expected`: the same behaviour with every compiler and C++ library. It is `[[nodiscard]]`, so the compiler reports an ignored result; libstdc++ has that only from version 16.
 
 ## Usage
 

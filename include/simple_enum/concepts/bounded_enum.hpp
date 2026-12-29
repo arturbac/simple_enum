@@ -7,7 +7,7 @@
 #include <simple_enum/concepts/has_valid_adl_enum_bounds.hpp>
 #include <simple_enum/concepts/internaly_bounded_enum.hpp>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 namespace concepts
   {
@@ -19,4 +19,4 @@ namespace concepts
   }  // namespace concepts
 
 using concepts::bounded_enum;
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0

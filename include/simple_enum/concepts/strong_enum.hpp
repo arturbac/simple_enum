@@ -7,9 +7,9 @@
 #include <concepts>
 #include <type_traits>
 
-namespace simple_enum::inline v1_1::concepts
+namespace simple_enum::inline v2_0::concepts
   {
 /// An enumeration without an implicit conversion to its underlying type.
 template<typename T>
 concept strong_enum = enum_concept<T> and not std::convertible_to<T, std::underlying_type_t<T>>;
-  }  // namespace simple_enum::inline v1_1::concepts
+  }  // namespace simple_enum::inline v2_0::concepts

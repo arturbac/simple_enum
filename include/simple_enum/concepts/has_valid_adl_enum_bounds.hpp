@@ -9,7 +9,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 namespace concepts
   {
@@ -28,4 +28,4 @@ namespace detail
   {
   using concepts::has_valid_adl_enum_bounds;
   }  // namespace detail
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0

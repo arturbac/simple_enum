@@ -21,19 +21,30 @@ This snippet will download and make CPM.cmake available in your project.
 
 ## Step 2: Adding simple_enum with CPM.cmake
 
-Now, to add `simple_enum` to your project, include the following `CPMAddPackage` command in your `CMakeLists.txt` file:
+`simple_enum` uses `cxx23::expected` from the library [cxx23_expected](https://github.com/arturbac/cxx23_expected),
+version 1.x, from 1.0.0. Add cxx23_expected before `simple_enum`, so that the target `cxx23_expected::cxx23_expected`
+exists; your project chooses its version. Include the following `CPMAddPackage` commands in your `CMakeLists.txt` file:
 
 ```cmake
 include(cmake/CPM.cmake)
 
 CPMAddPackage(
+  NAME cxx23_expected
+  GITHUB_REPOSITORY arturbac/cxx23_expected
+  GIT_TAG v1.0.0
+  VERSION 1.0.0
+)
+
+CPMAddPackage(
   NAME simple_enum
   GITHUB_REPOSITORY arturbac/simple_enum
-  GIT_TAG v0.5.7
+  GIT_TAG v2.0.0
 )
 ```
 
-This command instructs CPM.cmake to fetch the `simple_enum` library from the specified GitHub repository and tag.
+These commands instruct CPM.cmake to fetch cxx23_expected and the `simple_enum` library from the specified GitHub
+repositories and tags. Without the target `cxx23_expected::cxx23_expected` the configuration of `simple_enum` stops
+with an error, unless `SIMPLE_ENUM_FETCH_EXPECTED=ON` lets `simple_enum` fetch cxx23_expected itself.
 
 ## Step 3: Optional Precompiled Headers (PCH) Setup
 

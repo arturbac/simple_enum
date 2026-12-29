@@ -3,7 +3,7 @@
 // SPDX-PackageHomePage: https://github.com/arturbac/simple_enum
 
 #include <simple_enum/generic_error_category.hpp>
-#include <simple_enum/expected.h>
+#include <cxx23/expected.h>
 #include <simple_enum/fmtlib_format.hpp>
 
 // >>>>>-----[[[***]]]-----<<<<<>>>>>-----[[[***]]]-----<<<<<>>>>>-----[[[***]]]-----<<<<<>>>>>-----[[[***]]]-----<<<<<>

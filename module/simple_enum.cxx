@@ -70,11 +70,16 @@ using simple_enum::enum_cast;
 using simple_enum::enum_cast_error;
 using simple_enum::enum_cast_t;
 
+using simple_enum::bad_expected_access;
 using simple_enum::expected;
 using simple_enum::expected_ec;
 using simple_enum::generic_error_category;
+using simple_enum::in_place;
+using simple_enum::in_place_t;
 using simple_enum::make_error_code;
 using simple_enum::make_unexpected_ec;
+using simple_enum::unexpect;
+using simple_enum::unexpect_t;
 using simple_enum::unexpected;
 using simple_enum::unexpected_ec;
 
