@@ -146,8 +146,9 @@ add_ut_test(generic_error_category_ut.cc)
 target_compile_definitions(generic_error_category_ut PRIVATE BOOST_UT_DISABLE_MODULE)
 
 # The cases below call the compiler directly; the headers of simple_enum include the headers of cxx23_expected.
+# The value has no ';', so it stays one argument until COMMAND_EXPAND_LISTS splits the evaluated list.
 set(expected_include_flags
-    "-I$<JOIN:$<TARGET_PROPERTY:cxx23_expected::cxx23_expected,INTERFACE_INCLUDE_DIRECTORIES>,;-I>")
+    "$<LIST:TRANSFORM,$<TARGET_PROPERTY:cxx23_expected::cxx23_expected,INTERFACE_INCLUDE_DIRECTORIES>,PREPEND,-I>")
 
 # An enumeration without bounds has to stop the compilation with a message that says what is missing.
 if(NOT SIMPLE_ENUM_ENABLE_MODULE AND NOT MSVC)
