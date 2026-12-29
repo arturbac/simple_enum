@@ -12,7 +12,7 @@
 
 static_assert(cxx23::expected_api_version >= 4u, "simple_enum requires cxx23_expected 1.x, from 1.0.0");
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 /**
  * @class generic_error_category
@@ -73,7 +73,7 @@ template<concepts::error_enum ErrorEnum>
 inline auto make_unexpected_ec(ErrorEnum e) noexcept -> unexpected_ec
   { return unexpected_ec{make_error_code(e)}; }
 
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0
 
 /**
  * @brief Partial specialization of std::is_error_code_enum for enumeration types providing ADL function.

@@ -14,7 +14,7 @@
 
 static_assert(cxx23::expected_api_version >= 4u, "simple_enum requires cxx23_expected 1.x, from 1.0.0");
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 using cxx23::bad_expected_access;
 using cxx23::expected;
@@ -178,6 +178,6 @@ struct enum_cast_t
 template<bounded_enum enum_type>
 inline constexpr enum_cast_t<enum_type> enum_cast{};
 
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0
 
 #include "detail/static_call_operator_epilog.h"

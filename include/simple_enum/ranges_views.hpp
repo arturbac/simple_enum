@@ -14,7 +14,7 @@
 #include <utility>
 #include <type_traits>
 
-namespace simple_enum::inline v1_1::detail
+namespace simple_enum::inline v2_0::detail
   {
 template<bounded_enum enumeration>
 class enum_view_iterator
@@ -105,9 +105,9 @@ public:
 
   constexpr auto operator==(enum_view_iterator const & other) const noexcept -> bool = default;
   };
-  }  // namespace simple_enum::inline v1_1::detail
+  }  // namespace simple_enum::inline v2_0::detail
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 
 /// The values from first to last that are inside of the bounds of the enumeration; empty when there are none or when
@@ -238,7 +238,7 @@ template<typename enumeration>
 constexpr auto end(enum_view<enumeration> const & v) -> typename enum_view<enumeration>::iterator
   { return v.end(); }
 
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0
 
 namespace std::ranges
   {

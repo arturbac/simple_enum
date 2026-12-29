@@ -9,7 +9,7 @@
 
 static_assert(cxx23::expected_api_version >= 4u, "simple_enum requires cxx23_expected 1.x, from 1.0.0");
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 using cxx23::bad_expected_access;
 using cxx23::expected;
@@ -160,6 +160,6 @@ struct is_valid_enumeration_value_t
   };
 
 inline constexpr is_valid_enumeration_value_t is_valid_enumeration_value_v;
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0
 
 #include "detail/static_call_operator_epilog.h"

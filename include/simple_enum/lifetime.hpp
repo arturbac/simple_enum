@@ -5,7 +5,7 @@
 
 #include <type_traits>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 ///\brief function object type of simple_enum::tied_to
 /// An object, not a function: argument dependent lookup never finds it, so an unqualified tied_to of another library
@@ -36,4 +36,4 @@ struct tied_to_fn
 /// caller guarantees that \p value lives no longer than \p owner: the analysis is told, not asked. Call it qualified,
 /// as simple_enum::tied_to.
 inline constexpr tied_to_fn tied_to{};
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0

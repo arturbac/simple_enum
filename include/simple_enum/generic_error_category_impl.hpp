@@ -9,7 +9,7 @@
 #include <simple_enum/concepts/adl_error_category_named.hpp>
 #include <simple_enum/concepts/error_enum.hpp>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 
 /**
@@ -138,4 +138,4 @@ auto generic_error_category<ErrorEnum>::make_error_code(ErrorEnum e) noexcept ->
   {
   return {static_cast<int>(e), generic_error_category<ErrorEnum>::instance()};
   }
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0

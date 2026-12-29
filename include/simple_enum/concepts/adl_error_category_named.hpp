@@ -7,7 +7,7 @@
 #include <concepts>
 #include <string_view>
 
-namespace simple_enum::inline v1_1::concepts
+namespace simple_enum::inline v2_0::concepts
   {
 // clang-format off
 /// The function adl_error_category_name, found by argument-dependent lookup, gives a name of the error category that is
@@ -18,4 +18,4 @@ concept adl_error_category_named = enum_concept<enumeration> and requires(enumer
   requires not adl_error_category_name(enumeration{}).empty();
 };
 // clang-format on
-  }  // namespace simple_enum::inline v1_1::concepts
+  }  // namespace simple_enum::inline v2_0::concepts

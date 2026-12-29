@@ -8,7 +8,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace simple_enum::inline v1_1
+namespace simple_enum::inline v2_0
   {
 namespace concepts
   {
@@ -27,4 +27,4 @@ namespace detail
   {
   using concepts::internaly_bounded_enum;
   }  // namespace detail
-  }  // namespace simple_enum::inline v1_1
+  }  // namespace simple_enum::inline v2_0
